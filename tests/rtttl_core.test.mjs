@@ -40,7 +40,7 @@ function loadCore() {
       MIN_OCTAVE, MAX_OCTAVE, MAX_TRACKS, VALID_DURATIONS,
       NOTE_DEFS, NOTE_MAP, VOICE_TEMPLATES, PRESETS,
       clampOctave, clampBpm, getNoteFrequency, getNoteBeats, getNoteDurationMs,
-      sanitizeRtttlName, generateRtttlForTrack, parseRtttl, parseMultiRtttl,
+      sanitizeRtttlName, formatRtttlTrackTokens, generateRtttlForTrack, parseRtttl, parseMultiRtttl,
       buildTrackTimeline, getAudibleTrackIds, buildPolyphonicSchedule,
       pitchToDiatonicStep, diatonicStepToPitch, getStaffOffset, getLedgerLineOffsets,
       getStemDirection, offsetToPitch, transposeNoteSemitones, buildBeatXMap, hasOctaveNotes
@@ -115,6 +115,37 @@ test('generateRtttlForTrack виводить крапку перед октав�
     notes: [{ pitch: 'c#', octave: 3, duration: 8, dotted: true }]
   }, 120, 'T', false);
   assert.equal(explicitOct3, 'T:d=4,o=5,b=120:8c#.3');
+});
+
+test('formatRtttlTrackTokens повертає масив токенів 1-до-1 із нотами треку', () => {
+  const track = {
+    id: 't_1',
+    slug: 'Soprano',
+    defaultDuration: 4,
+    defaultOctave: 5,
+    notes: [
+      { pitch: 'c', octave: 5, duration: 4, dotted: false },
+      { pitch: 'p', octave: 5, duration: 8, dotted: true },
+      { pitch: 'a', octave: 3, duration: 2, dotted: true }
+    ]
+  };
+  const res = core.formatRtttlTrackTokens(track, 140, 'Demo', false);
+  assert.equal(res.header, 'Demo:d=4,o=5,b=140:');
+  assert.deepEqual(plain(res.tokens), ['c', '8p.', '2a.3']);
+  assert.equal(res.full, `${res.header}${res.tokens.join(',')}`);
+});
+
+test('parseRtttl приймає зовнішні лапки, зайві роздільники в кінці та порожній список нот', () => {
+  const quoted = core.parseRtttl('  "Quoted:d=4,o=5,b=120:c,d,e;"  ');
+  assert.equal(quoted.name, 'Quoted');
+  assert.equal(quoted.notes.length, 3);
+
+  const trailingComma = core.parseRtttl("  'Comma:d=8,o=4,b=110:a,b,;'  ");
+  assert.equal(trailingComma.notes.length, 2);
+
+  const empty = core.parseRtttl('Empty:d=4,o=5,b=120:');
+  assert.equal(empty.name, 'Empty');
+  assert.equal(empty.notes.length, 0);
 });
 
 test('parseRtttl приймає крапку до та після октави, 3-тю октаву і нормалізацію enharmonic', () => {

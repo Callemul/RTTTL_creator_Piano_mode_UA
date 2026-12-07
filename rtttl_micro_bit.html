@@ -572,6 +572,30 @@
       border-color: #ca8a04;
     }
 
+    .key-white.selected-key {
+      border: 2px solid #2563eb;
+      background: linear-gradient(to bottom, #eff6ff 0%, #bfdbfe 100%);
+    }
+
+    .key-white.playing .note-ua,
+    .key-white.playing .note-lat {
+      color: #713f12;
+      font-weight: 800;
+    }
+
+    .key-white.playing .kb-hint {
+      color: #713f12;
+      background: rgba(255, 255, 255, 0.78);
+    }
+
+    .key-white.active .note-ua,
+    .key-white.active .note-lat,
+    .key-white.selected-key .note-ua,
+    .key-white.selected-key .note-lat {
+      color: #1e3a8a;
+      font-weight: 800;
+    }
+
     .key-black {
       position: absolute;
       top: 0;
@@ -604,6 +628,26 @@
 
     .key-black.playing {
       background: linear-gradient(to bottom, #f59e0b 0%, #d97706 100%) !important;
+    }
+
+    .key-black.selected-key {
+      border: 2px solid #60a5fa;
+      background: linear-gradient(to bottom, #1d4ed8 0%, #1e40af 100%);
+    }
+
+    .key-black.playing .note-ua,
+    .key-black.playing .note-lat,
+    .key-black.active .note-ua,
+    .key-black.active .note-lat,
+    .key-black.selected-key .note-ua,
+    .key-black.selected-key .note-lat {
+      color: #ffffff;
+      font-weight: 800;
+    }
+
+    .key-black.playing .kb-hint {
+      color: #713f12;
+      background: #fde047;
     }
 
     .note-ua {
@@ -794,6 +838,39 @@
       color: var(--text-main);
     }
 
+    .chip-lat {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--primary);
+      background: #eff6ff;
+      padding: 0 5px;
+      border-radius: 4px;
+      margin-top: 2px;
+    }
+
+    .hide-latin .chip-lat {
+      display: none;
+    }
+
+    .note-chip.playing .chip-name,
+    .note-chip.playing .chip-lat {
+      color: #713f12;
+      font-weight: 800;
+    }
+
+    .note-chip.playing .chip-lat {
+      background: #fde047;
+    }
+
+    .note-chip.selected .chip-name,
+    .note-chip.selected .chip-lat {
+      color: #1e40af;
+    }
+
+    .note-chip.selected .chip-lat {
+      background: #ffffff;
+    }
+
     .chip-dur {
       font-size: 0.74rem;
       font-weight: 600;
@@ -828,13 +905,19 @@
 
     .rtttl-track-item {
       display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-      padding: 8px 10px;
+      flex-direction: column;
+      gap: 6px;
+      padding: 10px 12px;
       background: var(--bg-subtle);
       border: 1px solid var(--border-light);
       border-radius: var(--radius-sm);
+    }
+
+    .rtttl-track-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
     }
 
     .rtttl-track-code {
@@ -847,6 +930,55 @@
       border-radius: 6px;
       padding: 5px 8px;
       color: var(--text-main);
+    }
+
+    .rtttl-tokens-row {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      line-height: 1.7;
+      background: #ffffff;
+      border: 1px dashed var(--border);
+      border-radius: 6px;
+      padding: 5px 8px;
+      word-break: break-word;
+    }
+
+    .rtttl-tok-header {
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .rtttl-tok {
+      display: inline-block;
+      padding: 0 4px;
+      border-radius: 4px;
+      cursor: pointer;
+      color: var(--text-main);
+      transition: background 0.08s, color 0.08s;
+    }
+
+    .rtttl-tok:hover {
+      background: #e2e8f0;
+    }
+
+    .rtttl-tok.selected {
+      background: #2563eb;
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    .rtttl-tok.playing {
+      background: #facc15;
+      color: #713f12;
+      font-weight: 700;
+      box-shadow: 0 0 0 1px #d97706;
+    }
+
+    .rtttl-tok.key-flash {
+      background: #38bdf8;
+      color: #0c4a6e;
+      font-weight: 700;
+      box-shadow: 0 0 0 1px #0284c7;
     }
 
     .rtttl-textarea {
@@ -1200,11 +1332,12 @@
       </div>
       <div class="rtttl-tracks-list" id="rtttlTracksList"></div>
       <label for="rtttlOutput" style="display:block; font-size:0.82rem; font-weight:600; color:var(--text-muted); margin-bottom:6px;">
-        Усі треки разом / Поле для імпорту (1 рядок = 1 голос, до 4 рядків):
+        Усі треки разом / Поле для імпорту — вставка автоматично заповнює ноти (1 рядок = 1 голос, до 4 рядків):
       </label>
       <textarea id="rtttlOutput" class="rtttl-textarea" spellcheck="false" placeholder="Назва:d=4,o=5,b=120:c,d,e,f,g"></textarea>
       <div class="rtttl-actions">
         <button type="button" class="btn btn-primary" id="btnCopyAllRtttl">Копіювати всі треки</button>
+        <button type="button" class="btn" id="btnPasteRtttl">Вставити з буфера</button>
         <button type="button" class="btn" id="btnLoadRtttl">Завантажити з RTTTL</button>
         <span id="statusMsg" class="status-msg"></span>
       </div>
@@ -1361,7 +1494,7 @@
       return cleaned || 'Melodiya';
     }
 
-    function generateRtttlForTrack(track, bpm, projectName, isMultiTrack) {
+    function formatRtttlTrackTokens(track, bpm, projectName, isMultiTrack) {
       const baseName = sanitizeRtttlName(projectName);
       const rawTitle = isMultiTrack
         ? `${baseName}_${sanitizeRtttlName(track.slug || track.id || 'Voice')}`
@@ -1383,11 +1516,21 @@
         return `${durPart}${n.pitch}${dotPart}${octPart}`;
       });
 
-      return header + tokens.join(',');
+      return { header: header, tokens: tokens, full: header + tokens.join(',') };
+    }
+
+    function generateRtttlForTrack(track, bpm, projectName, isMultiTrack) {
+      return formatRtttlTrackTokens(track, bpm, projectName, isMultiTrack).full;
     }
 
     function parseRtttl(rtttlStr) {
-      const cleanStr = String(rtttlStr || '').replace(/\r?\n/g, '').trim();
+      let cleanStr = String(rtttlStr || '').replace(/\r?\n/g, '').trim();
+      if ((cleanStr.startsWith('"') && cleanStr.endsWith('"')) ||
+          (cleanStr.startsWith("'") && cleanStr.endsWith("'")) ||
+          (cleanStr.startsWith('`') && cleanStr.endsWith('`'))) {
+        cleanStr = cleanStr.slice(1, -1).trim();
+      }
+      cleanStr = cleanStr.replace(/[;,\s]+$/, '');
       const parts = cleanStr.split(':');
       if (parts.length < 3) {
         throw new Error('Невірний формат RTTTL. Очікується структура Назва:параметри:ноти');
@@ -1712,7 +1855,8 @@
       playingTrackOnlyId: null,
       playingNotesByTrack: {},  // { [trackId]: noteIndex }
       playheadBeat: null,
-      staffHover: null
+      staffHover: null,
+      flashedKey: null
     };
     state.activeTrackId = state.tracks[0].id;
 
@@ -1869,6 +2013,7 @@
       rtttlTracksList: document.getElementById('rtttlTracksList'),
       rtttlOutput: document.getElementById('rtttlOutput'),
       btnCopyAllRtttl: document.getElementById('btnCopyAllRtttl'),
+      btnPasteRtttl: document.getElementById('btnPasteRtttl'),
       btnLoadRtttl: document.getElementById('btnLoadRtttl'),
       statusMsg: document.getElementById('statusMsg')
     };
@@ -1949,6 +2094,42 @@
       });
     }
 
+    let flashKeyTimer = null;
+
+    function triggerKeyAndLetterFlash(pitch, octave, specificTokenIndex = -1) {
+      state.flashedKey = { pitch: pitch, octave: octave };
+      if (flashKeyTimer) clearTimeout(flashKeyTimer);
+      flashPianoKey(pitch, octave, 260);
+      flashRtttlTokensForPitch(pitch, octave, specificTokenIndex);
+      if (state.viewMode !== 'piano' && !state.isPlaying) {
+        renderStaff();
+      }
+      flashKeyTimer = setTimeout(() => {
+        state.flashedKey = null;
+        if (state.viewMode !== 'piano' && !state.isPlaying) {
+          renderStaff();
+        }
+      }, 280);
+    }
+
+    function syncPianoSelectionHighlight() {
+      els.pianoKeyboard.querySelectorAll('.selected-key').forEach(el => el.classList.remove('selected-key'));
+      const track = getActiveTrack();
+      let targetNote = null;
+      if (state.selectedIndex >= 0 && track.notes[state.selectedIndex]) {
+        const sn = track.notes[state.selectedIndex];
+        if (sn.pitch !== 'p') targetNote = sn;
+      } else if (state.staffHover) {
+        targetNote = state.staffHover;
+      }
+      if (targetNote) {
+        const keyEl = els.pianoKeyboard.querySelector(
+          `[data-pitch="${targetNote.pitch}"][data-octave="${targetNote.octave}"]`
+        );
+        if (keyEl) keyEl.classList.add('selected-key');
+      }
+    }
+
     function flashPianoKey(pitch, octave, durationMs = 200) {
       const keyEl = els.pianoKeyboard.querySelector(`[data-pitch="${pitch}"][data-octave="${octave}"]`);
       if (!keyEl) return;
@@ -1962,17 +2143,18 @@
       if (keyEl) {
         keyEl.classList.add('active');
         setTimeout(() => keyEl.classList.remove('active'), 180);
-      } else {
-        flashPianoKey(pitch, octave, 180);
       }
 
       if (state.mode === 'record') {
-        addNoteToSequence({
+        const addedIdx = addNoteToSequence({
           pitch: pitch,
           octave: octave,
           duration: state.currentDuration,
           dotted: state.currentDotted
         });
+        triggerKeyAndLetterFlash(pitch, octave, addedIdx);
+      } else {
+        triggerKeyAndLetterFlash(pitch, octave, -1);
       }
     }
 
@@ -2164,13 +2346,17 @@
 
     function addNoteToSequence(noteObj) {
       const track = getActiveTrack();
+      let insertedIdx = -1;
       if (state.selectedIndex >= 0 && state.selectedIndex < track.notes.length) {
         track.notes.splice(state.selectedIndex + 1, 0, noteObj);
         state.selectedIndex++;
+        insertedIdx = state.selectedIndex;
       } else {
         track.notes.push(noteObj);
+        insertedIdx = track.notes.length - 1;
       }
       updateUI();
+      return insertedIdx;
     }
 
     function selectNoteAt(idx, shouldPlay = true) {
@@ -2201,13 +2387,14 @@
       const track = getActiveTrack();
       els.noteCount.textContent = track.notes.length;
       els.noteStrip.innerHTML = '';
+      els.noteStrip.classList.toggle('hide-latin', !state.showLatin);
 
       const playingIdx = state.playingNotesByTrack[track.id];
 
       if (track.notes.length === 0) {
         els.noteStrip.innerHTML = `
           <div class="note-strip-empty">
-            Натискайте клавіші піаніно або клікайте по нотному стану вище, щоб додати ноти у партію «${track.name}».
+            Натискайте клавіші піаніно, клікайте по нотному стану або вставте код RTTTL нижче, щоб заповнити партію «${track.name}».
           </div>
         `;
       } else {
@@ -2222,11 +2409,15 @@
           const nameText = n.pitch === 'p'
             ? 'Пауза'
             : `${def ? def.ua : n.pitch}${n.octave}`;
+          const latText = n.pitch === 'p'
+            ? 'P'
+            : `${def ? def.lat : n.pitch.toUpperCase()}${n.octave}`;
           const durText = (DURATION_LABELS[n.duration] || `1/${n.duration}`) + (n.dotted ? ' .' : '');
 
           chip.innerHTML = `
             <span class="chip-index">${idx + 1}</span>
             <span class="chip-name">${nameText}</span>
+            <span class="chip-lat">${latText}</span>
             <span class="chip-dur">${durText}</span>
           `;
 
@@ -2532,7 +2723,8 @@
           if (ho > maxOff) maxOff = ho;
         }
         const topPad = Math.max(46, (maxOff - 8) * stepY + 34);
-        const bottomPad = Math.max(46, (0 - minOff) * stepY + (state.showStaffLabels ? 36 : 26));
+        const labelAreaH = state.showStaffLabels ? (state.showLatin ? 48 : 34) : 22;
+        const bottomPad = Math.max(44, (0 - minOff) * stepY + labelAreaH);
         const staffHeight = 8 * stepY; // 44px
         return {
           track: track,
@@ -2661,7 +2853,9 @@
           const x = xMap.getX(ev.startBeat) + 18;
           const isSel = isActive && ev.index === state.selectedIndex;
           const isPlay = ev.index === playingIdx;
-          const noteColor = isPlay ? '#d97706' : (isSel ? '#2563eb' : (isActive ? '#0f172a' : track.color));
+          const isFlashed = !isPlay && !isSel && isActive && state.flashedKey &&
+            n.pitch !== 'p' && n.pitch === state.flashedKey.pitch && n.octave === state.flashedKey.octave;
+          const noteColor = isPlay ? '#d97706' : (isSel ? '#2563eb' : (isFlashed ? '#0284c7' : (isActive ? '#0f172a' : track.color)));
 
           if (n.pitch === 'p') {
             if (isSel || isPlay) {
@@ -2675,28 +2869,57 @@
           } else {
             const offset = getStaffOffset(n.pitch, n.octave, track.clef);
             const ny = line0Y - offset * stepY;
-            if (isSel || isPlay) {
+            if (isSel || isPlay || isFlashed) {
               rowGroup.appendChild(svgEl('circle', {
                 cx: x, cy: ny, r: 12,
-                fill: isPlay ? 'rgba(245,158,11,0.28)' : 'rgba(37,99,235,0.18)',
-                stroke: isPlay ? '#d97706' : '#2563eb', 'stroke-width': 1.5
+                fill: isPlay ? 'rgba(245,158,11,0.28)' : (isSel ? 'rgba(37,99,235,0.18)' : 'rgba(56,189,248,0.24)'),
+                stroke: isPlay ? '#d97706' : (isSel ? '#2563eb' : '#0284c7'), 'stroke-width': 1.5
               }));
             }
             drawNoteSvg(rowGroup, x, ny, offset, line0Y, stepY, n, noteColor, false);
           }
 
           if (state.showStaffLabels) {
+            const baseY = rowTop + layout.height - (state.showLatin ? 21 : 9);
+            if (isPlay || isSel || isFlashed) {
+              rowGroup.appendChild(svgEl('rect', {
+                x: x - 17, y: baseY - 11, width: 34, height: state.showLatin ? 27 : 16,
+                rx: 5,
+                fill: isPlay ? '#fde047' : (isSel ? '#dbeafe' : '#bae6fd'),
+                stroke: isPlay ? '#d97706' : (isSel ? '#2563eb' : '#0284c7'),
+                'stroke-width': 1.2
+              }));
+            }
+
+            const def = NOTE_MAP[n.pitch];
+            const uaText = n.pitch === 'p' ? 'П' : `${def ? def.ua : n.pitch}${n.octave}`;
+            const latText = n.pitch === 'p' ? 'P' : `${def ? def.lat : n.pitch.toUpperCase()}${n.octave}`;
+            const txtColor = isPlay ? '#713f12' : (isSel ? '#1d4ed8' : (isFlashed ? '#0c4a6e' : '#475569'));
+            const isBold = isPlay || isSel || isFlashed;
+
             const lbl = svgEl('text', {
-              x: x, y: rowTop + layout.height - 8,
+              x: x, y: baseY,
               'text-anchor': 'middle',
-              fill: isSel ? '#1d4ed8' : '#64748b',
+              fill: txtColor,
               'font-size': 10,
-              'font-weight': isSel ? 700 : 500,
+              'font-weight': isBold ? 700 : 500,
               'font-family': 'system-ui, sans-serif'
             });
-            const def = NOTE_MAP[n.pitch];
-            lbl.textContent = n.pitch === 'p' ? 'П' : `${def ? def.ua : n.pitch}${n.octave}`;
+            lbl.textContent = uaText;
             rowGroup.appendChild(lbl);
+
+            if (state.showLatin) {
+              const latLbl = svgEl('text', {
+                x: x, y: baseY + 12,
+                'text-anchor': 'middle',
+                fill: isBold ? txtColor : '#64748b',
+                'font-size': 9.5,
+                'font-weight': isBold ? 700 : 600,
+                'font-family': 'ui-monospace, monospace'
+              });
+              latLbl.textContent = latText;
+              rowGroup.appendChild(latLbl);
+            }
           }
 
           // Прозора зона кліку по ноті
@@ -2804,6 +3027,7 @@
           const durText = DURATION_LABELS[state.currentDuration] || state.currentDuration;
           els.staffHoverHint.textContent = `Поставити в «${activeTrack.name}»: ${def.ua}${pitched.octave} (${def.lat}${pitched.octave}) · ${durText}${state.currentDotted ? '.' : ''}`;
           renderStaff();
+          syncPianoSelectionHighlight();
         }
       });
 
@@ -2811,6 +3035,7 @@
         if (state.staffHover) {
           state.staffHover = null;
           renderStaff();
+          syncPianoSelectionHighlight();
         }
         els.staffHoverHint.textContent = 'Наведіть на нотний стан і клікніть, щоб поставити ноту в активний трек. Клік по наявній ноті — вибрати її для редагування.';
       });
@@ -2834,14 +3059,16 @@
           const rawOff = Math.round((activeLine0Y - pt.y) / stepY);
           const pitched = offsetToPitch(rawOff, activeTrack.clef, state.currentSharp);
           playSinglePreviewNote(pitched.pitch, pitched.octave, state.currentDuration, state.currentDotted);
-          flashPianoKey(pitched.pitch, pitched.octave, 200);
           if (state.mode === 'record') {
-            addNoteToSequence({
+            const addedIdx = addNoteToSequence({
               pitch: pitched.pitch,
               octave: pitched.octave,
               duration: state.currentDuration,
               dotted: state.currentDotted
             });
+            triggerKeyAndLetterFlash(pitched.pitch, pitched.octave, addedIdx);
+          } else {
+            triggerKeyAndLetterFlash(pitched.pitch, pitched.octave, -1);
           }
         }
       });
@@ -2887,43 +3114,175 @@
       }
     }
 
-    function updateRtttlOutputs() {
+    function syncRtttlTokenHighlights() {
+      const tokens = els.rtttlTracksList.querySelectorAll('.rtttl-tok');
+      tokens.forEach(tokEl => {
+        const tId = tokEl.dataset.trackId;
+        const idx = parseInt(tokEl.dataset.noteIndex, 10);
+        tokEl.classList.toggle('playing', state.playingNotesByTrack[tId] === idx);
+        tokEl.classList.toggle('selected', tId === state.activeTrackId && idx === state.selectedIndex);
+      });
+    }
+
+    let flashTokenTimer = null;
+    function flashRtttlTokensForPitch(pitch, octave, specificIndex = -1) {
+      const track = getActiveTrack();
+      els.rtttlTracksList.querySelectorAll('.rtttl-tok.key-flash').forEach(el => el.classList.remove('key-flash'));
+      const tokens = els.rtttlTracksList.querySelectorAll(`.rtttl-tok[data-track-id="${track.id}"]`);
+      tokens.forEach(tokEl => {
+        const idx = parseInt(tokEl.dataset.noteIndex, 10);
+        if (specificIndex >= 0) {
+          if (idx === specificIndex) tokEl.classList.add('key-flash');
+        } else {
+          const n = track.notes[idx];
+          if (n && n.pitch === pitch && n.octave === octave) {
+            tokEl.classList.add('key-flash');
+          }
+        }
+      });
+      if (flashTokenTimer) clearTimeout(flashTokenTimer);
+      flashTokenTimer = setTimeout(() => {
+        els.rtttlTracksList.querySelectorAll('.rtttl-tok.key-flash').forEach(el => el.classList.remove('key-flash'));
+      }, 280);
+    }
+
+    function renderTokensRowContent(tokensRow, track, header, tokens) {
+      tokensRow.innerHTML = '';
+      const hSpan = document.createElement('span');
+      hSpan.className = 'rtttl-tok-header';
+      hSpan.textContent = header;
+      tokensRow.appendChild(hSpan);
+
+      if (tokens.length === 0) {
+        const emptySpan = document.createElement('span');
+        emptySpan.className = 'rtttl-tok-header';
+        emptySpan.textContent = '(немає нот)';
+        tokensRow.appendChild(emptySpan);
+        return;
+      }
+
+      tokens.forEach((tok, idx) => {
+        if (idx > 0) {
+          tokensRow.appendChild(document.createTextNode(','));
+        }
+        const span = document.createElement('span');
+        span.className = 'rtttl-tok';
+        span.dataset.trackId = track.id;
+        span.dataset.noteIndex = String(idx);
+        span.textContent = tok;
+        span.title = 'Клікніть, щоб вибрати та прослухати ноту';
+        span.addEventListener('click', () => {
+          if (state.activeTrackId !== track.id) {
+            setActiveTrack(track.id);
+          }
+          selectNoteAt(idx, true);
+        });
+        tokensRow.appendChild(span);
+      });
+    }
+
+    function updateRtttlOutputs(opts = {}) {
       const isMulti = state.tracks.length > 1;
       const lines = [];
-      els.rtttlTracksList.innerHTML = '';
+      const existingItems = Array.from(els.rtttlTracksList.querySelectorAll('[data-track-item]'));
+      const canReuse = existingItems.length === state.tracks.length &&
+        existingItems.every((el, idx) => el.getAttribute('data-track-item') === state.tracks[idx].id);
 
-      state.tracks.forEach((track) => {
-        const rtttl = generateRtttlForTrack(track, state.bpm, state.name, isMulti);
-        lines.push(rtttl);
+      if (!canReuse) {
+        els.rtttlTracksList.innerHTML = '';
+      }
 
-        const item = document.createElement('div');
+      state.tracks.forEach((track, idx) => {
+        const formatted = formatRtttlTrackTokens(track, state.bpm, state.name, isMulti);
+        lines.push(formatted.full);
+
+        let item;
+        let input;
+        let tokensRow;
+        let badge;
+
+        if (canReuse) {
+          item = existingItems[idx];
+          badge = item.querySelector('.voice-badge');
+          input = item.querySelector('.rtttl-track-code');
+          tokensRow = item.querySelector('.rtttl-tokens-row');
+          if (badge) {
+            badge.style.backgroundColor = track.color;
+            badge.textContent = track.name;
+          }
+          if (input && opts.skipTrackInputId !== track.id && document.activeElement !== input) {
+            input.value = formatted.full;
+          }
+          if (tokensRow) {
+            renderTokensRowContent(tokensRow, track, formatted.header, formatted.tokens);
+          }
+          return;
+        }
+
+        item = document.createElement('div');
         item.className = 'rtttl-track-item';
+        item.setAttribute('data-track-item', track.id);
 
-        const badge = document.createElement('span');
+        const topRow = document.createElement('div');
+        topRow.className = 'rtttl-track-top';
+
+        badge = document.createElement('span');
         badge.className = 'voice-badge';
         badge.style.backgroundColor = track.color;
         badge.textContent = track.name;
-        item.appendChild(badge);
+        topRow.appendChild(badge);
 
-        const input = document.createElement('input');
+        input = document.createElement('input');
         input.type = 'text';
-        input.readOnly = true;
         input.className = 'rtttl-track-code';
-        input.value = rtttl;
-        input.addEventListener('click', () => input.select());
-        item.appendChild(input);
+        input.dataset.trackInputId = track.id;
+        input.placeholder = 'Вставте RTTTL для цього треку (Назва:d=4,o=5,b=120:c,d,e)';
+        input.value = formatted.full;
+
+        let trackDebounce = null;
+        input.addEventListener('paste', () => {
+          setTimeout(() => {
+            loadSingleTrackRtttl(track.id, input.value, { showFeedback: true, skipTrackInputId: track.id });
+          }, 0);
+        });
+        input.addEventListener('input', () => {
+          if (trackDebounce) clearTimeout(trackDebounce);
+          trackDebounce = setTimeout(() => {
+            try {
+              parseRtttl(input.value);
+              loadSingleTrackRtttl(track.id, input.value, { showFeedback: false, skipTrackInputId: track.id });
+            } catch (e) {}
+          }, 400);
+        });
+        input.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            loadSingleTrackRtttl(track.id, input.value, { showFeedback: true });
+          }
+        });
+        topRow.appendChild(input);
 
         const copyBtn = document.createElement('button');
         copyBtn.type = 'button';
         copyBtn.className = 'btn btn-sm';
         copyBtn.textContent = 'Копіювати';
-        copyBtn.addEventListener('click', () => copyTextCompat(rtttl, input));
-        item.appendChild(copyBtn);
+        copyBtn.addEventListener('click', () => copyTextCompat(input.value, input));
+        topRow.appendChild(copyBtn);
 
+        tokensRow = document.createElement('div');
+        tokensRow.className = 'rtttl-tokens-row';
+        renderTokensRowContent(tokensRow, track, formatted.header, formatted.tokens);
+
+        item.appendChild(topRow);
+        item.appendChild(tokensRow);
         els.rtttlTracksList.appendChild(item);
       });
 
-      els.rtttlOutput.value = lines.join('\n');
+      syncRtttlTokenHighlights();
+
+      if (!opts.skipTextarea && document.activeElement !== els.rtttlOutput) {
+        els.rtttlOutput.value = lines.join('\n');
+      }
     }
 
     function applyAutoOctaveVisibility() {
@@ -2939,7 +3298,37 @@
       }
     }
 
-    function loadRtttlIntoState(rtttlText, showFeedback = true) {
+    function loadSingleTrackRtttl(trackId, rtttlText, opts = {}) {
+      const showFeedback = opts.showFeedback !== false;
+      try {
+        stopPlayback();
+        const data = parseRtttl(rtttlText);
+        const track = state.tracks.find(t => t.id === trackId) || getActiveTrack();
+        if (state.tracks.length === 1) {
+          state.name = data.name;
+        }
+        state.bpm = data.bpm;
+        track.defaultDuration = data.defDur;
+        track.defaultOctave = data.defOct;
+        track.notes = data.notes;
+        if (data.defOct <= 3 || hasOctaveNotes([track], 3)) {
+          track.clef = 'bass';
+        }
+        if (state.activeTrackId === track.id) {
+          state.selectedIndex = -1;
+          syncHeaderFieldsToActiveTrack();
+        }
+        applyAutoOctaveVisibility();
+        updateUI({ skipTextarea: opts.skipTextarea, skipTrackInputId: opts.skipTrackInputId });
+        if (showFeedback) {
+          showStatus(`Заповнено трек «${track.name}» (${data.notes.length} нот).`, 'success');
+        }
+      } catch (err) {
+        if (showFeedback) showStatus(err.message, 'error');
+      }
+    }
+
+    function loadRtttlIntoState(rtttlText, showFeedback = true, opts = {}) {
       try {
         stopPlayback();
         const parsedList = parseMultiRtttl(rtttlText);
@@ -2960,7 +3349,7 @@
           state.selectedIndex = -1;
           applyAutoOctaveVisibility();
           syncHeaderFieldsToActiveTrack();
-          updateUI();
+          updateUI({ skipTextarea: opts.skipTextarea, skipTrackInputId: opts.skipTrackInputId });
           if (showFeedback) {
             showStatus(`Завантажено мелодію у трек «${track.name}» (${data.notes.length} нот).`, 'success');
           }
@@ -2982,13 +3371,13 @@
           state.staffViewMode = 'score';
           applyAutoOctaveVisibility();
           syncHeaderFieldsToActiveTrack();
-          updateUI();
+          updateUI({ skipTextarea: opts.skipTextarea, skipTrackInputId: opts.skipTrackInputId });
           if (showFeedback) {
             showStatus(`Успішно завантажено ${parsedList.length} треків одночасно!`, 'success');
           }
         }
       } catch (err) {
-        showStatus(err.message, 'error');
+        if (showFeedback) showStatus(err.message, 'error');
       }
     }
 
@@ -3135,10 +3524,11 @@
           if (keyEl) keyEl.classList.add('playing');
         });
 
-        // Підсвічуємо активну ноту в стрічці
+        // Підсвічуємо активну ноту в стрічці та токенах RTTTL
         const activeTrackPlayingIdx = nextPlayingByTrack[getActiveTrack().id];
         const chips = els.noteStrip.querySelectorAll('.note-chip');
         chips.forEach((chip, i) => chip.classList.toggle('playing', i === activeTrackPlayingIdx));
+        syncRtttlTokenHighlights();
 
         if (state.viewMode !== 'piano') {
           renderStaff();
@@ -3184,6 +3574,7 @@
 
       els.pianoKeyboard.querySelectorAll('.playing').forEach(el => el.classList.remove('playing'));
       els.noteStrip.querySelectorAll('.note-chip.playing').forEach(el => el.classList.remove('playing'));
+      syncRtttlTokenHighlights();
       if (state.viewMode !== 'piano') {
         renderStaff();
       }
@@ -3202,15 +3593,16 @@
       }, 3800);
     }
 
-    function updateUI() {
+    function updateUI(opts = {}) {
       updateBadges();
       updateToolbarButtons();
       renderTracksPanel();
       renderNoteStrip();
+      syncPianoSelectionHighlight();
       if (state.viewMode !== 'piano') {
         renderStaff();
       }
-      updateRtttlOutputs();
+      updateRtttlOutputs(opts);
     }
 
     /* ==========================================================================
@@ -3309,6 +3701,10 @@
     els.chkShowLatin.addEventListener('change', e => {
       state.showLatin = e.target.checked;
       els.pianoKeyboard.classList.toggle('hide-latin', !state.showLatin);
+      renderNoteStrip();
+      if (state.viewMode !== 'piano') {
+        renderStaff();
+      }
     });
 
     els.kbOctaveSelect.addEventListener('change', e => {
@@ -3377,8 +3773,8 @@
       state.currentSharp = shifted.pitch.includes('#');
       applyAutoOctaveVisibility();
       playSinglePreviewNote(shifted.pitch, shifted.octave, shifted.duration, shifted.dotted);
-      flashPianoKey(shifted.pitch, shifted.octave, 200);
       updateUI();
+      triggerKeyAndLetterFlash(shifted.pitch, shifted.octave, state.selectedIndex);
     }
 
     els.btnPitchUp.addEventListener('click', () => shiftSelectedNotePitch(1));
@@ -3444,8 +3840,41 @@
       copyTextCompat(els.rtttlOutput.value.trim(), els.rtttlOutput);
     });
 
+    els.btnPasteRtttl.addEventListener('click', async () => {
+      if (navigator.clipboard && navigator.clipboard.readText) {
+        try {
+          const text = await navigator.clipboard.readText();
+          if (text && text.trim()) {
+            els.rtttlOutput.value = text;
+            loadRtttlIntoState(text, true, { skipTextarea: false });
+            return;
+          }
+        } catch (err) {}
+      }
+      els.rtttlOutput.focus();
+      els.rtttlOutput.select();
+      showStatus('Натисніть Ctrl+V у полі RTTTL — ноти заповняться автоматично.', 'success');
+    });
+
     els.btnLoadRtttl.addEventListener('click', () => {
-      loadRtttlIntoState(els.rtttlOutput.value, true);
+      loadRtttlIntoState(els.rtttlOutput.value, true, { skipTextarea: false });
+    });
+
+    els.rtttlOutput.addEventListener('paste', () => {
+      setTimeout(() => {
+        loadRtttlIntoState(els.rtttlOutput.value, true, { skipTextarea: false });
+      }, 0);
+    });
+
+    let rtttlInputDebounce = null;
+    els.rtttlOutput.addEventListener('input', () => {
+      if (rtttlInputDebounce) clearTimeout(rtttlInputDebounce);
+      rtttlInputDebounce = setTimeout(() => {
+        try {
+          parseMultiRtttl(els.rtttlOutput.value);
+          loadRtttlIntoState(els.rtttlOutput.value, false, { skipTextarea: true });
+        } catch (e) {}
+      }, 400);
     });
 
     const KB_MAP = {
