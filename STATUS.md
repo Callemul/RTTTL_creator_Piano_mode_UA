@@ -23,4 +23,4 @@
 - Немає.
 
 ## Наступна команда
-- Перевірити роботу оновленої сторінки в браузері (`https://callemul.github.io/RTTTL_creator_Piano_mode_UA/`) та на micro:bit, відповісти на `П-2`/`П-3` у `QUESTIONS.md` або обрати наступну функцію з `docs/RESEARCH.md`.
+- Перевірити роботу оновленої сторінки в браузері (`https://callemul.github.io/RTTTL_creator_Piano_mode_UA/`) та на micro:bit (вісь «людина» для `Ч-4`–`Ч-7`) або обрати наступну функцію з `docs/RESEARCH.md`.
