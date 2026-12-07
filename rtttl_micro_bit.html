@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Редактор RTTTL для micro:bit (Українські ноти)</title>
+  <title>Редактор RTTTL для micro:bit (Українські ноти · 4 треки · Нотний стан)</title>
   <style>
     /* ==========================================================================
        БАЗОВІ ЗМІННІ ТА СКИДАННЯ СТИЛІВ (АВТОНОМНИЙ ДИЗАЙН БЕЗ ЗОВНІШНІХ ШРИФТІВ)
@@ -49,11 +49,15 @@
     }
 
     .container {
-      max-width: 1240px;
+      max-width: 1280px;
       margin: 0 auto;
       display: flex;
       flex-direction: column;
       gap: 16px;
+    }
+
+    .hidden {
+      display: none !important;
     }
 
     /* ==========================================================================
@@ -79,15 +83,61 @@
     }
 
     .app-title h1 {
-      font-size: 1.4rem;
+      font-size: 1.38rem;
       font-weight: 700;
       letter-spacing: -0.01em;
     }
 
     .app-title p {
       font-size: 0.9rem;
-      opacity: 0.9;
+      opacity: 0.92;
       margin-top: 2px;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .view-switcher {
+      display: inline-flex;
+      background: rgba(15, 23, 42, 0.28);
+      padding: 4px;
+      border-radius: 10px;
+      gap: 4px;
+    }
+
+    .view-switcher .btn-view {
+      border: none;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.88);
+      padding: 6px 12px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .view-switcher .btn-view:hover {
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+    }
+
+    .view-switcher .btn-view.active {
+      background: #ffffff;
+      color: #1e3a8a;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+    }
+
+    .offline-pill {
+      font-size: 0.8rem;
+      background: rgba(255, 255, 255, 0.16);
+      padding: 6px 11px;
+      border-radius: 8px;
+      white-space: nowrap;
     }
 
     .section-title {
@@ -107,7 +157,7 @@
        ========================================================================== */
     .grid-settings {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
       gap: 14px;
       align-items: end;
     }
@@ -245,9 +295,144 @@
       border-color: var(--warning);
     }
 
+    .btn-sharp-active {
+      background: #7c3aed;
+      color: #ffffff;
+      border-color: #7c3aed;
+      box-shadow: 0 2px 6px rgba(124, 58, 237, 0.25);
+    }
+
     .btn-sm {
       padding: 6px 10px;
       font-size: 0.82rem;
+    }
+
+    .btn-xs {
+      padding: 4px 8px;
+      font-size: 0.78rem;
+    }
+
+    /* ==========================================================================
+       СЕКЦІЯ ТРЕКІВ (ДО 4 ГОЛОСІВ: СОПРАНО, АЛЬТ, ТЕНОР, БАС)
+       ========================================================================== */
+    .tracks-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .track-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 2px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .track-row:hover {
+      border-color: #94a3b8;
+    }
+
+    .track-row.active {
+      background: #ffffff;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.08);
+    }
+
+    .track-row.muted {
+      opacity: 0.65;
+    }
+
+    .track-main {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      min-width: 240px;
+      flex: 1;
+    }
+
+    .track-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .track-active-pill {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      color: #ffffff;
+      white-space: nowrap;
+    }
+
+    .track-name-input {
+      width: 135px;
+      padding: 4px 8px !important;
+      font-size: 0.86rem !important;
+      font-weight: 600;
+    }
+
+    .track-meta {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .track-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .track-controls select {
+      padding: 4px 6px;
+      font-size: 0.8rem;
+    }
+
+    .track-vol {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .track-vol input[type="range"] {
+      width: 64px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .btn-mute.on {
+      background: #dc2626;
+      color: #ffffff;
+      border-color: #dc2626;
+    }
+
+    .btn-solo.on {
+      background: #eab308;
+      color: #0f172a;
+      border-color: #ca8a04;
+    }
+
+    .tracks-sync-hint {
+      margin-top: 8px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .tracks-sync-hint.warn {
+      color: #b45309;
+      font-weight: 600;
     }
 
     /* ==========================================================================
@@ -271,6 +456,17 @@
       gap: 6px;
     }
 
+    .dur-btn {
+      gap: 5px;
+    }
+
+    .dur-icon {
+      width: 14px;
+      height: 18px;
+      flex-shrink: 0;
+      display: inline-block;
+    }
+
     .divider {
       width: 1px;
       height: 28px;
@@ -282,7 +478,7 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      font-size: 0.86rem;
+      font-size: 0.85rem;
       font-weight: 500;
       color: var(--text-main);
       cursor: pointer;
@@ -300,25 +496,11 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       padding: 12px 14px;
       background: var(--bg-subtle);
       border: 1px solid var(--border-light);
       border-radius: var(--radius-sm);
-    }
-
-    .volume-box {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      color: var(--text-muted);
-    }
-
-    .volume-box input[type="range"] {
-      width: 90px;
-      accent-color: var(--primary);
     }
 
     /* ==========================================================================
@@ -470,6 +652,67 @@
     }
 
     /* ==========================================================================
+       НОТНИЙ СТАН ТА ПАРТИТУРА (SVG)
+       ========================================================================== */
+    .staff-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .staff-options {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      padding: 8px 12px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+    }
+
+    .voice-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      color: #ffffff;
+    }
+
+    .staff-scroll {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: #ffffff;
+      padding: 6px 0;
+    }
+
+    .staff-svg {
+      display: block;
+      user-select: none;
+      cursor: crosshair;
+    }
+
+    .staff-note-hit {
+      cursor: pointer;
+    }
+
+    .staff-hover-hint {
+      margin-top: 8px;
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      min-height: 20px;
+    }
+
+    /* ==========================================================================
        СТРІЧКА НОТ (ДОРІЖКА МЕЛОДІЇ)
        ========================================================================== */
     .sequence-controls {
@@ -576,11 +819,41 @@
     /* ==========================================================================
        ВИВІД ТА ІМПОРТ RTTTL
        ========================================================================== */
+    .rtttl-tracks-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .rtttl-track-item {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+    }
+
+    .rtttl-track-code {
+      flex: 1;
+      min-width: 220px;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 8px;
+      color: var(--text-main);
+    }
+
     .rtttl-textarea {
       width: 100%;
       min-height: 92px;
       font-family: var(--font-mono);
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       line-height: 1.45;
       resize: vertical;
       background: #f8fafc;
@@ -621,7 +894,7 @@
        ========================================================================== */
     .help-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
       gap: 16px;
       font-size: 0.88rem;
       color: var(--text-muted);
@@ -671,26 +944,31 @@
     <header class="card app-header">
       <div class="app-title">
         <h1>Редактор мелодій RTTTL для BBC micro:bit</h1>
-        <p>Створюйте, редагуйте та прослуховуйте мелодії з українськими назвами нот (До, Ре, Мі, Фа, Соль, Ля, Сі)</p>
+        <p>Українські ноти (До, Ре, Мі...), до 4 треків одночасно та інтерактивний нотний стан</p>
       </div>
-      <div style="font-size: 0.82rem; background: rgba(255,255,255,0.16); padding: 6px 12px; border-radius: 8px;">
-        Працює повністю офлайн
+      <div class="header-actions">
+        <div class="view-switcher" role="group" aria-label="Режим відображення">
+          <button type="button" class="btn-view" id="btnViewPiano">🎹 Піаніно</button>
+          <button type="button" class="btn-view" id="btnViewStaff">🎼 Нотний стан</button>
+          <button type="button" class="btn-view active" id="btnViewBoth">🎹 + 🎼 Обидва</button>
+        </div>
+        <div class="offline-pill">Працює офлайн</div>
       </div>
     </header>
 
     <!-- 1. НАЛАШТУВАННЯ МЕЛОДІЇ (RTTTL HEADER) -->
     <section class="card">
       <div class="section-title">
-        <span>1. Налаштування мелодії (заголовок RTTTL)</span>
+        <span>1. Налаштування мелодії (спільний темп та заголовок RTTTL)</span>
       </div>
       <div class="grid-settings">
         <div class="field">
-          <label for="melodyName">Назва мелодії (латиницею для RTTTL)</label>
+          <label for="melodyName">Назва мелодії (латиницею)</label>
           <input type="text" id="melodyName" value="Melodiya" maxlength="24" placeholder="Melodiya">
         </div>
 
         <div class="field">
-          <label for="bpmNumber">Темп (BPM: 40–300)</label>
+          <label for="bpmNumber">Темп для всіх треків (BPM: 40–300)</label>
           <div class="bpm-group">
             <input type="range" id="bpmRange" min="40" max="300" value="120">
             <input type="number" id="bpmNumber" min="40" max="300" value="120">
@@ -698,7 +976,7 @@
         </div>
 
         <div class="field">
-          <label for="defaultDuration">Тривалість за замовчуванням (d)</label>
+          <label for="defaultDuration">Тривалість треку (d)</label>
           <select id="defaultDuration">
             <option value="1">1 (Ціла)</option>
             <option value="2">2 (Половинна)</option>
@@ -710,8 +988,9 @@
         </div>
 
         <div class="field">
-          <label for="defaultOctave">Октава за замовчуванням (o)</label>
+          <label for="defaultOctave">Октава треку (o)</label>
           <select id="defaultOctave">
+            <option value="3">3-тя октава (Бас)</option>
             <option value="4">4-та октава</option>
             <option value="5" selected>5-та октава</option>
             <option value="6">6-та октава</option>
@@ -723,71 +1002,92 @@
           <label for="presetSelect">Готові приклади мелодій</label>
           <select id="presetSelect">
             <option value="">— Оберіть приклад —</option>
-            <option value="shchedryk">Щедрик</option>
-            <option value="kalyna">Ой у лузі червона калина</option>
-            <option value="ode">Ода до радості (Бетховен)</option>
-            <option value="mario">Маріо (початок)</option>
-            <option value="jingle">Jingle Bells</option>
+            <optgroup label="Одноголосні приклади">
+              <option value="shchedryk">Щедрик</option>
+              <option value="kalyna">Ой у лузі червона калина</option>
+              <option value="ode">Ода до радості (Бетховен)</option>
+              <option value="mario">Маріо (початок)</option>
+              <option value="jingle">Jingle Bells</option>
+            </optgroup>
+            <optgroup label="4 голоси (Сопрано, Альт, Тенор, Бас)">
+              <option value="shchedryk4">Щедрик (4 голоси SATB)</option>
+              <option value="ode4">Ода до радості (4 голоси SATB)</option>
+            </optgroup>
           </select>
         </div>
       </div>
     </section>
 
-    <!-- 2. ПАНЕЛЬ ІНСТРУМЕНТІВ НОТ ТА АУДІО -->
+    <!-- 2. ТРЕКИ / ГОЛОСИ (ДО 4 ОДНОЧАСНО) -->
     <section class="card">
       <div class="section-title">
-        <span>2. Інструменти нот та відтворення</span>
+        <span>2. Треки / Голоси (до 4 одночасно: Сопрано, Альт, Тенор, Бас)</span>
+        <button type="button" class="btn btn-primary btn-sm" id="btnAddTrack">+ Додати трек</button>
+      </div>
+      <div class="tracks-list" id="tracksList"></div>
+      <div class="tracks-sync-hint" id="tracksSyncHint"></div>
+    </section>
+
+    <!-- 3. ПАНЕЛЬ ІНСТРУМЕНТІВ НОТ ТА АУДІО -->
+    <section class="card">
+      <div class="section-title">
+        <span>3. Інструменти нот та відтворення</span>
       </div>
 
-      <!-- Вибір тривалості, крапки, паузи та режиму -->
       <div class="toolbar-row">
         <div class="btn-group" id="durationButtons" role="group" aria-label="Тривалість ноти">
-          <button type="button" class="btn btn-sm" data-dur="1">Ціла (1)</button>
-          <button type="button" class="btn btn-sm" data-dur="2">Половинна (1/2)</button>
-          <button type="button" class="btn btn-sm btn-active" data-dur="4">Чверть (1/4)</button>
-          <button type="button" class="btn btn-sm" data-dur="8">Восьма (1/8)</button>
-          <button type="button" class="btn btn-sm" data-dur="16">Шістнадцята (1/16)</button>
-          <button type="button" class="btn btn-sm" data-dur="32">1/32</button>
+          <button type="button" class="btn btn-sm dur-btn" data-dur="1">
+            <svg class="dur-icon" viewBox="0 0 16 20" aria-hidden="true"><ellipse cx="8" cy="13" rx="5.5" ry="3.8" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+            Ціла (1)
+          </button>
+          <button type="button" class="btn btn-sm dur-btn" data-dur="2">
+            <svg class="dur-icon" viewBox="0 0 16 20" aria-hidden="true"><ellipse cx="6.5" cy="14" rx="4.5" ry="3.2" fill="none" stroke="currentColor" stroke-width="1.8" transform="rotate(-18 6.5 14)"/><line x1="10.5" y1="13" x2="10.5" y2="2" stroke="currentColor" stroke-width="1.8"/></svg>
+            Половинна (1/2)
+          </button>
+          <button type="button" class="btn btn-sm dur-btn btn-active" data-dur="4">
+            <svg class="dur-icon" viewBox="0 0 16 20" aria-hidden="true"><ellipse cx="6.5" cy="14" rx="4.5" ry="3.2" fill="currentColor" transform="rotate(-18 6.5 14)"/><line x1="10.5" y1="13" x2="10.5" y2="2" stroke="currentColor" stroke-width="1.8"/></svg>
+            Чверть (1/4)
+          </button>
+          <button type="button" class="btn btn-sm dur-btn" data-dur="8">
+            <svg class="dur-icon" viewBox="0 0 16 20" aria-hidden="true"><ellipse cx="6" cy="14" rx="4.2" ry="3" fill="currentColor" transform="rotate(-18 6 14)"/><line x1="9.8" y1="13" x2="9.8" y2="2" stroke="currentColor" stroke-width="1.8"/><path d="M9.8 2 C14 5, 14 8.5, 12 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            Восьма (1/8)
+          </button>
+          <button type="button" class="btn btn-sm dur-btn" data-dur="16">
+            <svg class="dur-icon" viewBox="0 0 16 20" aria-hidden="true"><ellipse cx="6" cy="14" rx="4.2" ry="3" fill="currentColor" transform="rotate(-18 6 14)"/><line x1="9.8" y1="13" x2="9.8" y2="2" stroke="currentColor" stroke-width="1.8"/><path d="M9.8 2 C14 4.5, 14 7.2, 12 9.2 M9.8 6 C14 8.5, 14 11.2, 12 13.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            1/16
+          </button>
+          <button type="button" class="btn btn-sm dur-btn" data-dur="32">
+            <svg class="dur-icon" viewBox="0 0 16 20" aria-hidden="true"><ellipse cx="6" cy="14" rx="4.2" ry="3" fill="currentColor" transform="rotate(-18 6 14)"/><line x1="9.8" y1="13" x2="9.8" y2="2" stroke="currentColor" stroke-width="1.8"/><path d="M9.8 2 C14 4, 14 6, 12 7.5 M9.8 5.2 C14 7.2, 14 9.2, 12 10.7 M9.8 8.4 C14 10.4, 14 12.4, 12 13.9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            1/32
+          </button>
         </div>
 
         <div class="divider"></div>
+
+        <button type="button" class="btn btn-sm" id="btnSharp" title="Додати дієз (#) для введення на нотному стані або змінити вибрану ноту">
+          ♯ Дієз
+        </button>
 
         <button type="button" class="btn btn-sm" id="btnDotted" title="Подовжує ноту в 1.5 раза">
           З крапкою (.)
         </button>
 
         <button type="button" class="btn btn-sm" id="btnAddPause">
-          + Додати паузу
+          + Пауза
         </button>
 
         <div class="divider"></div>
 
-        <div class="btn-group" role="group" aria-label="Режим роботи піаніно">
+        <div class="btn-group" role="group" aria-label="Режим роботи">
           <button type="button" class="btn btn-sm btn-active" id="btnModeRecord">Запис нот</button>
           <button type="button" class="btn btn-sm" id="btnModePractice">Тільки прослуховування</button>
         </div>
       </div>
 
-      <!-- Аудіодвижок та налаштування вигляду -->
       <div class="audio-controls">
-        <button type="button" class="btn btn-success" id="btnPlay">▶ Грати</button>
+        <button type="button" class="btn btn-success" id="btnPlayAll">▶ Грати всі треки</button>
+        <button type="button" class="btn btn-primary btn-sm" id="btnPlayActive">▶ Тільки активний</button>
         <button type="button" class="btn btn-danger" id="btnStop" disabled>■ Стоп</button>
-
-        <div class="divider"></div>
-
-        <div class="field" style="flex-direction: row; align-items: center; gap: 8px;">
-          <label for="waveSelect" style="margin: 0;">Тембр:</label>
-          <select id="waveSelect">
-            <option value="square" selected>Динамік micro:bit (меандр)</option>
-            <option value="triangle">М'який синтезатор</option>
-          </select>
-        </div>
-
-        <div class="volume-box">
-          <label for="volumeSlider">Гучність:</label>
-          <input type="range" id="volumeSlider" min="0" max="100" value="35">
-          <span id="volumeValue">35%</span>
-        </div>
 
         <div class="divider"></div>
 
@@ -798,92 +1098,138 @@
       </div>
     </section>
 
-    <!-- 3. ВІРТУАЛЬНЕ ПІАНІНО -->
-    <section class="card">
+    <!-- 4. ВІРТУАЛЬНЕ ПІАНІНО -->
+    <section class="card" id="pianoSection">
       <div class="piano-header">
         <div class="section-title" style="margin-bottom: 0;">
-          <span>3. Віртуальне піаніно</span>
+          <span>4. Віртуальне піаніно</span>
         </div>
-        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px;">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px;">
           <label style="font-size: 0.84rem; font-weight: 600; color: var(--text-muted);">
             Клавіатура ПК (октава):
             <select id="kbOctaveSelect" style="padding: 4px 8px; margin-left: 4px;">
+              <option value="3">3-тя (Бас)</option>
               <option value="4">4-та</option>
               <option value="5" selected>5-та</option>
               <option value="6">6-та</option>
               <option value="7">7-ма</option>
             </select>
           </label>
+          <button type="button" class="btn btn-sm" id="btnToggleOct3">Показати 3-тю октаву (Бас)</button>
           <button type="button" class="btn btn-sm" id="btnToggleOct7">Показати 7-му октаву</button>
         </div>
       </div>
 
       <div class="piano-scroll">
-        <div class="piano-keyboard" id="pianoKeyboard">
-          <!-- Клавіші генеруються через JavaScript -->
-        </div>
+        <div class="piano-keyboard" id="pianoKeyboard"></div>
       </div>
     </section>
 
-    <!-- 4. ВІЗУАЛЬНА СТРІЧКА НОТ -->
+    <!-- 5. ІНТЕРАКТИВНИЙ НОТНИЙ СТАН ТА ПАРТИТУРА -->
+    <section class="card" id="staffSection">
+      <div class="staff-header">
+        <div class="section-title" style="margin-bottom: 0;">
+          <span>5. Нотний стан (як на папері)</span>
+          <span class="voice-badge" id="staffActiveBadge">Сопрано</span>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px;">
+          <div class="btn-group" role="group" aria-label="Ключ активного треку">
+            <button type="button" class="btn btn-sm btn-active" id="btnClefTreble">Скрипковий ключ</button>
+            <button type="button" class="btn btn-sm" id="btnClefBass">Басовий ключ</button>
+          </div>
+          <div class="divider" style="height: 24px;"></div>
+          <div class="btn-group" role="group" aria-label="Вид нотного стану">
+            <button type="button" class="btn btn-sm btn-active" id="btnStaffModeActive">Активна партія</button>
+            <button type="button" class="btn btn-sm" id="btnStaffModeScore">Партитура (всі треки)</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="staff-options">
+        <label class="checkbox-label">
+          <input type="checkbox" id="chkHighlightActive" checked>
+          Підсвічувати активну партію
+        </label>
+        <label class="checkbox-label">
+          <input type="checkbox" id="chkDimOthers" checked>
+          Приглушити інші голоси в партитурі
+        </label>
+        <label class="checkbox-label">
+          <input type="checkbox" id="chkStaffLabels" checked>
+          Підписи нот під станом (До5)
+        </label>
+      </div>
+
+      <div class="staff-scroll" id="staffScroll">
+        <div id="staffContainer"></div>
+      </div>
+      <div class="staff-hover-hint" id="staffHoverHint">
+        Наведіть на нотний стан і клікніть, щоб поставити ноту в активний трек. Клік по наявній ноті — вибрати її для редагування.
+      </div>
+    </section>
+
+    <!-- 6. ВІЗУАЛЬНА СТРІЧКА НОТ АКТИВНОГО ТРЕКУ -->
     <section class="card">
       <div class="sequence-controls">
         <div class="section-title" style="margin-bottom: 0;">
-          <span>4. Доріжка мелодії (<span id="noteCount">0</span> нот)</span>
+          <span>6. Доріжка активного треку</span>
+          <span class="voice-badge" id="activeTrackStripBadge">Сопрано</span>
+          <span>(<span id="noteCount">0</span> нот)</span>
         </div>
         <div class="btn-group">
+          <button type="button" class="btn btn-sm" id="btnPitchUp" disabled title="Підвищити вибрану ноту на півтон (стрілка вгору)">↑ Півтон</button>
+          <button type="button" class="btn btn-sm" id="btnPitchDown" disabled title="Знизити вибрану ноту на півтон (стрілка вниз)">↓ Півтон</button>
           <button type="button" class="btn btn-sm" id="btnMoveLeft" disabled title="Перемістити вибрану ноту вліво">← Вліво</button>
           <button type="button" class="btn btn-sm" id="btnMoveRight" disabled title="Перемістити вибрану ноту вправо">Вправо →</button>
           <button type="button" class="btn btn-sm" id="btnDeleteSelected" disabled>Видалити вибрану</button>
           <button type="button" class="btn btn-sm" id="btnDeselect" disabled>Зняти виділення</button>
           <div class="divider" style="height: 24px;"></div>
           <button type="button" class="btn btn-sm" id="btnUndo" disabled>↩ Крок назад</button>
-          <button type="button" class="btn btn-sm" id="btnClear" disabled>Очистити все</button>
+          <button type="button" class="btn btn-sm" id="btnClear" disabled>Очистити трек</button>
         </div>
       </div>
 
-      <div class="note-strip" id="noteStrip">
-        <div class="note-strip-empty">
-          Натискайте клавіші піаніно вище, щоб додати ноти, або оберіть готовий приклад.
-        </div>
-      </div>
+      <div class="note-strip" id="noteStrip"></div>
       <div class="selection-hint" id="selectionHint"></div>
     </section>
 
-    <!-- 5. ВИВІД ТА ІМПОРТ RTTTL -->
+    <!-- 7. ВИВІД ТА ІМПОРТ RTTTL -->
     <section class="card">
       <div class="section-title">
-        <span>5. Код RTTTL (експорт та імпорт)</span>
+        <span>7. Код RTTTL (експорт на 1–4 micro:bit та імпорт)</span>
       </div>
+      <div class="rtttl-tracks-list" id="rtttlTracksList"></div>
+      <label for="rtttlOutput" style="display:block; font-size:0.82rem; font-weight:600; color:var(--text-muted); margin-bottom:6px;">
+        Усі треки разом / Поле для імпорту (1 рядок = 1 голос, до 4 рядків):
+      </label>
       <textarea id="rtttlOutput" class="rtttl-textarea" spellcheck="false" placeholder="Назва:d=4,o=5,b=120:c,d,e,f,g"></textarea>
       <div class="rtttl-actions">
-        <button type="button" class="btn btn-primary" id="btnCopyRtttl">Копіювати RTTTL</button>
+        <button type="button" class="btn btn-primary" id="btnCopyAllRtttl">Копіювати всі треки</button>
         <button type="button" class="btn" id="btnLoadRtttl">Завантажити з RTTTL</button>
         <span id="statusMsg" class="status-msg"></span>
       </div>
     </section>
 
-    <!-- 6. КОМПАКТНА ДОВІДКА -->
+    <!-- 8. КОМПАКТНА ДОВІДКА -->
     <section class="card">
       <div class="section-title">
-        <span>Довідка для роботи на уроці</span>
+        <span>Довідка для роботи на уроці та з ансамблем micro:bit</span>
       </div>
       <div class="help-grid">
         <div class="help-box">
           <h3>Як підключити RTTTL у MakeCode для micro:bit</h3>
           <ul>
-            <li>Відкрийте свій проєкт у <strong>MakeCode</strong> (makecode.microbit.org).</li>
-            <li>Натисніть <strong>Розширення (Extensions)</strong> у меню блоків.</li>
-            <li>Вставте в пошук адресу: <span class="code-inline">https://github.com/pelikhan/pxt-rtttl</span></li>
-            <li>Оберіть розширення <strong>rtttl</strong> та використайте блок відтворення, вставивши туди скопійований рядок RTTTL.</li>
+            <li>Відкрийте проєкт у <strong>MakeCode</strong> (makecode.microbit.org).</li>
+            <li>Натисніть <strong>Розширення (Extensions)</strong> та вставте: <span class="code-inline">https://github.com/pelikhan/pxt-rtttl</span>.</li>
+            <li>Якщо у вас 4 голоси (Сопрано, Альт, Тенор, Бас) — скопіюйте кожному учню свій рядок RTTTL на окремий micro:bit і запустіть одночасно.</li>
           </ul>
         </div>
         <div class="help-box">
-          <h3>Гарячі клавіші (для обраної октави ПК)</h3>
+          <h3>Гарячі клавіші</h3>
           <ul>
             <li>Білі клавіші (До–Сі): <span class="code-inline">A</span> <span class="code-inline">S</span> <span class="code-inline">D</span> <span class="code-inline">F</span> <span class="code-inline">G</span> <span class="code-inline">H</span> <span class="code-inline">J</span> (і <span class="code-inline">K</span> — До наступної октави).</li>
             <li>Чорні клавіші (дієзи): <span class="code-inline">W</span> (До#), <span class="code-inline">E</span> (Ре#), <span class="code-inline">T</span> (Фа#), <span class="code-inline">Y</span> (Соль#), <span class="code-inline">U</span> (Ля#).</li>
-            <li><span class="code-inline">Backspace</span> — видалити останню (або вибрану) ноту; <span class="code-inline">Пробіл</span> — грати / стоп.</li>
+            <li><span class="code-inline">↑</span> / <span class="code-inline">↓</span> — зсув вибраної ноти на півтон; <span class="code-inline">Backspace</span> — видалити; <span class="code-inline">Пробіл</span> — грати / стоп.</li>
           </ul>
         </div>
       </div>
@@ -892,11 +1238,16 @@
   </div>
 
   <script>
+    /* === CORE_LOGIC_START === */
     /* ==========================================================================
-       1. ДОВІДНИКИ НОТ, ЧАСТОТ ТА ГОТОВИХ МЕЛОДІЙ
+       1. ЧИСТЕ ЯДРО: ДОВІДНИКИ, RTTTL, ТАЙМІНГ, БАГАТОГОЛОССЯ ТА ГЕОМЕТРІЯ СТАНУ
        ========================================================================== */
 
-    // Назви 12 півтонів в октаві (українська та латинська нотація для RTTTL)
+    const MIN_OCTAVE = 3;
+    const MAX_OCTAVE = 7;
+    const MAX_TRACKS = 4;
+    const VALID_DURATIONS = [1, 2, 4, 8, 16, 32];
+
     const NOTE_DEFS = [
       { key: 'c',  ua: 'До',    lat: 'C',  isBlack: false, semi: 0,  kb: 'A' },
       { key: 'c#', ua: 'До#',   lat: 'C#', isBlack: true,  semi: 1,  kb: 'W' },
@@ -915,7 +1266,17 @@
     const NOTE_MAP = {};
     NOTE_DEFS.forEach(n => { NOTE_MAP[n.key] = n; });
 
-    // Позиції чорних клавіш всередині однієї октави (у пікселях відносно 7 білих по 49px)
+    const CHROMATIC_KEYS = NOTE_DEFS.map(n => n.key);
+    const DIATONIC_KEYS = ['c', 'd', 'e', 'f', 'g', 'a', 'b'];
+    const DIATONIC_MAP = { c: 0, d: 1, e: 2, f: 3, g: 4, a: 5, b: 6 };
+    const SHARP_ALLOWED = new Set(['c', 'd', 'f', 'g', 'a']);
+
+    // Нижня лінійка (offset = 0): скрипковий — Мі4 (4*7+2 = 30), басовий — Соль2 (2*7+4 = 18)
+    const CLEF_BOTTOM_STEP = {
+      treble: 30,
+      bass: 18
+    };
+
     const BLACK_KEY_OFFSETS = {
       'c#': 33,
       'd#': 82,
@@ -933,42 +1294,461 @@
       32: '1/32'
     };
 
-    // Готові перевірені приклади RTTTL
+    const VOICE_TEMPLATES = [
+      { id: 'soprano', name: 'Сопрано', slug: 'Soprano', color: '#2563eb', bg: '#eff6ff', clef: 'treble', defaultOctave: 5, waveform: 'square',   volume: 0.35 },
+      { id: 'alto',    name: 'Альт',    slug: 'Alto',    color: '#16a34a', bg: '#f0fdf4', clef: 'treble', defaultOctave: 4, waveform: 'triangle', volume: 0.35 },
+      { id: 'tenor',   name: 'Тенор',   slug: 'Tenor',   color: '#d97706', bg: '#fffbeb', clef: 'treble', defaultOctave: 4, waveform: 'square',   volume: 0.32 },
+      { id: 'bass',    name: 'Бас',     slug: 'Bass',    color: '#9333ea', bg: '#faf5ff', clef: 'bass',   defaultOctave: 3, waveform: 'triangle', volume: 0.40 }
+    ];
+
     const PRESETS = {
       shchedryk: 'Shchedryk:d=4,o=5,b=160:c,8b4,8c,a4,c,8b4,8c,a4,c,8b4,8c,a4,c,8b4,8c,a4,e,8d,8e,c,e,8d,8e,c,a,8a,8a,8g,8f,e,8e,8e,8d,8c,d,8d,8e,8d,a4',
       kalyna: 'ChervonaKalyna:d=4,o=5,b=120:8e4,8a4,c,c,8b4,8a4,8g#4,8a4,b4,e4,8e4,8a4,c,b4,2a4,8c,8d,e,e,8f,8e,8d,8c,d,b4,8c,8d,e,d,2c',
       ode: 'OdaDoRadosti:d=4,o=5,b=125:e,e,f,g,g,f,e,d,c,c,d,e,4.e,8d,2d,e,e,f,g,g,f,e,d,c,c,d,e,4.d,8c,2c',
       mario: 'Mario:d=8,o=5,b=160:e,e,p,e,p,c,e,p,g,p,4p,g4,p,4p,c,p,p,g4,p,p,e4,p,p,a4,p,b4,p,a#4,a4,p,g4,e,g,a,p,f,g,p,e,p,c,d,b4',
-      jingle: 'JingleBells:d=4,o=5,b=140:e,e,2e,e,e,2e,e,g,4.c,8d,1e,f,f,4.f,8f,f,e,e,8e,8e,e,d,d,e,2d,2g'
+      jingle: 'JingleBells:d=4,o=5,b=140:e,e,2e,e,e,2e,e,g,4.c,8d,1e,f,f,4.f,8f,f,e,e,8e,8e,e,d,d,e,2d,2g',
+      shchedryk4: {
+        title: 'ShchedrykSATB',
+        bpm: 150,
+        tracks: [
+          { templateId: 'soprano', rtttl: 'Shchedryk_Soprano:d=4,o=5,b=150:c,8b4,8c,a4,c,8b4,8c,a4,c,8b4,8c,a4,c,8b4,8c,a4,e,8d,8e,c,e,8d,8e,c,a,8a,8a,8g,8f,e,8e,8e,8d,8c,8d,8d,8e,8d,a4,c,8b4,8c,a4' },
+          { templateId: 'alto',    rtttl: 'Shchedryk_Alto:d=4,o=4,b=150:2.e,2.e,2.e,2.e,2.a,2.a,c5,c5,a,g,g,e,f,e,e,2.e' },
+          { templateId: 'tenor',   rtttl: 'Shchedryk_Tenor:d=4,o=4,b=150:2.c,2.c,2.c,2.c,2.e,2.e,f,e,d,e,d,c,d,g#,e,2.c' },
+          { templateId: 'bass',    rtttl: 'Shchedryk_Bass:d=4,o=3,b=150:2.a,2.a,2.g,2.f,2.a,2.g,2.f,2.e,d,e,e,2.a' }
+        ]
+      },
+      ode4: {
+        title: 'OdaSATB',
+        bpm: 125,
+        tracks: [
+          { templateId: 'soprano', rtttl: 'Oda_Soprano:d=4,o=5,b=125:e,e,f,g,g,f,e,d,c,c,d,e,4.e,8d,2d,e,e,f,g,g,f,e,d,c,c,d,e,4.d,8c,2c' },
+          { templateId: 'alto',    rtttl: 'Oda_Alto:d=4,o=4,b=125:c,c,d,e,e,d,c,b,g,g,g,c5,4.c5,8b,2b,c,c,d,e,e,d,c,b,g,g,g,g,4.f,8e,2e' },
+          { templateId: 'tenor',   rtttl: 'Oda_Tenor:d=4,o=4,b=125:2g,2g,2g,2g,2e,2c,2g,2g,2g,2g,2g,2g,2e,2f,2b3,2c' },
+          { templateId: 'bass',    rtttl: 'Oda_Bass:d=4,o=3,b=125:2c,2c,2g,2g,2a,2e,2g,2g,2c,2c,2g,2g,2a,2f,2g,2c' }
+        ]
+      }
     };
 
+    function clampOctave(oct) {
+      return Math.min(MAX_OCTAVE, Math.max(MIN_OCTAVE, oct));
+    }
+
+    function clampBpm(bpm) {
+      const n = parseInt(bpm, 10);
+      if (isNaN(n)) return 120;
+      return Math.min(300, Math.max(40, n));
+    }
+
+    function getNoteFrequency(pitch, octave) {
+      if (pitch === 'p' || !NOTE_MAP[pitch]) return 0;
+      const semi = NOTE_MAP[pitch].semi;
+      const midi = (octave + 1) * 12 + semi;
+      return 440 * Math.pow(2, (midi - 69) / 12);
+    }
+
+    function getNoteBeats(duration, dotted) {
+      const base = 4 / (duration || 4);
+      return dotted ? base * 1.5 : base;
+    }
+
+    function getNoteDurationMs(duration, dotted, bpm) {
+      const safeBpm = clampBpm(bpm);
+      return (60000 / safeBpm) * getNoteBeats(duration, dotted);
+    }
+
+    function sanitizeRtttlName(raw) {
+      const cleaned = String(raw || '').replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 24);
+      return cleaned || 'Melodiya';
+    }
+
+    function generateRtttlForTrack(track, bpm, projectName, isMultiTrack) {
+      const baseName = sanitizeRtttlName(projectName);
+      const rawTitle = isMultiTrack
+        ? `${baseName}_${sanitizeRtttlName(track.slug || track.id || 'Voice')}`
+        : baseName;
+      const safeName = sanitizeRtttlName(rawTitle);
+      const defDur = VALID_DURATIONS.includes(track.defaultDuration) ? track.defaultDuration : 4;
+      const defOct = clampOctave(track.defaultOctave || 5);
+      const safeBpm = clampBpm(bpm);
+      const header = `${safeName}:d=${defDur},o=${defOct},b=${safeBpm}:`;
+
+      const tokens = (track.notes || []).map(n => {
+        const durPart = (n.duration !== defDur) ? String(n.duration) : '';
+        const dotPart = n.dotted ? '.' : '';
+        if (n.pitch === 'p') {
+          return `${durPart}p${dotPart}`;
+        }
+        const octPart = (n.octave !== defOct) ? String(n.octave) : '';
+        // Порядок [тривалість][нота][крапка][октава] сумісний з pelikhan/pxt-rtttl
+        return `${durPart}${n.pitch}${dotPart}${octPart}`;
+      });
+
+      return header + tokens.join(',');
+    }
+
+    function parseRtttl(rtttlStr) {
+      const cleanStr = String(rtttlStr || '').replace(/\r?\n/g, '').trim();
+      const parts = cleanStr.split(':');
+      if (parts.length < 3) {
+        throw new Error('Невірний формат RTTTL. Очікується структура Назва:параметри:ноти');
+      }
+
+      const name = sanitizeRtttlName(parts[0].trim());
+      const settingsStr = parts[1].trim();
+      const notesStr = parts.slice(2).join(':').trim();
+
+      let defDur = 4;
+      let defOct = 5;
+      let bpm = 120;
+
+      settingsStr.split(',').forEach(pair => {
+        const kv = pair.split('=');
+        const k = kv[0] ? kv[0].trim().toLowerCase() : '';
+        const v = kv[1] ? kv[1].trim().toLowerCase() : '';
+        const num = parseInt(v, 10);
+        if (!isNaN(num)) {
+          if (k === 'd' && VALID_DURATIONS.includes(num)) defDur = num;
+          if (k === 'o' && num >= MIN_OCTAVE && num <= MAX_OCTAVE) defOct = num;
+          if (k === 'b' && num >= 25 && num <= 400) bpm = clampBpm(num);
+        }
+      });
+
+      const parsedNotes = [];
+      if (notesStr.length > 0) {
+        const rawTokens = notesStr.split(',');
+        const tokenRegex = /^(32|16|8|4|2|1)?(\.)?([a-gp]#?)(\.)?([3-7])?(\.)?$/i;
+
+        for (let raw of rawTokens) {
+          const token = raw.replace(/\s+/g, '').toLowerCase();
+          if (!token) continue;
+
+          const match = token.match(tokenRegex);
+          if (!match) {
+            throw new Error(`Не вдалося розпізнати ноту: "${raw.trim()}"`);
+          }
+
+          const dur = match[1] ? parseInt(match[1], 10) : defDur;
+          const dotAfterDur = Boolean(match[2]);
+          let pitch = match[3];
+          const dotBeforeOct = Boolean(match[4]);
+          const oct = match[5] ? parseInt(match[5], 10) : defOct;
+          const dotAfterOct = Boolean(match[6]);
+
+          if (pitch === 'p#') pitch = 'p';
+          if (pitch === 'e#') pitch = 'f';
+          if (pitch === 'b#') pitch = 'c';
+
+          parsedNotes.push({
+            pitch: pitch,
+            octave: pitch === 'p' ? defOct : oct,
+            duration: dur,
+            dotted: dotAfterDur || dotBeforeOct || dotAfterOct
+          });
+        }
+      }
+
+      return { name, defDur, defOct, bpm, notes: parsedNotes };
+    }
+
+    function parseMultiRtttl(text) {
+      const lines = String(text || '')
+        .split(/\r?\n/)
+        .map(l => l.trim())
+        .filter(Boolean);
+      if (lines.length === 0) {
+        throw new Error('Поле RTTTL порожнє.');
+      }
+      if (lines.length > MAX_TRACKS) {
+        throw new Error(`Підтримується максимум ${MAX_TRACKS} треки одночасно (отримано рядків: ${lines.length}).`);
+      }
+      return lines.map(line => parseRtttl(line));
+    }
+
+    function buildTrackTimeline(notes) {
+      const events = [];
+      let cursor = 0;
+      (notes || []).forEach((note, index) => {
+        const durBeats = getNoteBeats(note.duration, note.dotted);
+        events.push({
+          index: index,
+          note: note,
+          startBeat: cursor,
+          durBeats: durBeats,
+          endBeat: cursor + durBeats
+        });
+        cursor += durBeats;
+      });
+      return { events: events, totalBeats: cursor };
+    }
+
+    function getAudibleTrackIds(tracks) {
+      const list = tracks || [];
+      const anySolo = list.some(t => Boolean(t.solo));
+      if (anySolo) {
+        return list.filter(t => Boolean(t.solo)).map(t => t.id);
+      }
+      return list.filter(t => !t.muted).map(t => t.id);
+    }
+
+    function buildPolyphonicSchedule(tracks, bpm, startBeat = 0, onlyTrackId = null) {
+      const safeBpm = clampBpm(bpm);
+      const secPerBeat = 60 / safeBpm;
+      const audibleSet = onlyTrackId
+        ? new Set([onlyTrackId])
+        : new Set(getAudibleTrackIds(tracks));
+
+      const events = [];
+      let maxEndBeat = startBeat;
+
+      (tracks || []).forEach(track => {
+        if (!audibleSet.has(track.id)) return;
+        const tl = buildTrackTimeline(track.notes);
+        if (tl.totalBeats > maxEndBeat) maxEndBeat = tl.totalBeats;
+
+        tl.events.forEach(ev => {
+          if (ev.endBeat <= startBeat) return;
+          const clampedStart = Math.max(ev.startBeat, startBeat);
+          const relStartBeat = clampedStart - startBeat;
+          const relDurBeat = ev.endBeat - clampedStart;
+          events.push({
+            trackId: track.id,
+            noteIndex: ev.index,
+            note: ev.note,
+            waveform: track.waveform || 'square',
+            volume: typeof track.volume === 'number' ? track.volume : 0.35,
+            startBeat: ev.startBeat,
+            endBeat: ev.endBeat,
+            startSec: relStartBeat * secPerBeat,
+            durSec: relDurBeat * secPerBeat
+          });
+        });
+      });
+
+      events.sort((a, b) => a.startBeat - b.startBeat);
+      return {
+        events: events,
+        audibleCount: audibleSet.size,
+        maxEndBeat: maxEndBeat,
+        totalDurationSec: Math.max(0, (maxEndBeat - startBeat) * secPerBeat)
+      };
+    }
+
+    function pitchToDiatonicStep(pitch, octave) {
+      const letter = String(pitch || 'c')[0].toLowerCase();
+      const idx = DIATONIC_MAP[letter];
+      return octave * 7 + (idx === undefined ? 0 : idx);
+    }
+
+    function diatonicStepToPitch(step, wantSharp) {
+      const minStep = MIN_OCTAVE * 7;     // C3
+      const maxStep = MAX_OCTAVE * 7 + 6; // B7
+      const clamped = Math.min(maxStep, Math.max(minStep, Math.round(step)));
+      const octave = Math.floor(clamped / 7);
+      const letter = DIATONIC_KEYS[((clamped % 7) + 7) % 7];
+      const pitch = (wantSharp && SHARP_ALLOWED.has(letter)) ? `${letter}#` : letter;
+      return { pitch: pitch, octave: octave };
+    }
+
+    function getStaffOffset(pitch, octave, clef) {
+      const bottom = CLEF_BOTTOM_STEP[clef] || CLEF_BOTTOM_STEP.treble;
+      return pitchToDiatonicStep(pitch, octave) - bottom;
+    }
+
+    function getLedgerLineOffsets(offset) {
+      const lines = [];
+      if (offset <= -2) {
+        for (let o = -2; o >= offset; o -= 2) lines.push(o);
+      } else if (offset >= 10) {
+        for (let o = 10; o <= offset; o += 2) lines.push(o);
+      }
+      return lines;
+    }
+
+    function getStemDirection(offset) {
+      return offset < 4 ? 'up' : 'down';
+    }
+
+    function offsetToPitch(offset, clef, wantSharp) {
+      const bottom = CLEF_BOTTOM_STEP[clef] || CLEF_BOTTOM_STEP.treble;
+      return diatonicStepToPitch(bottom + Math.round(offset), Boolean(wantSharp));
+    }
+
+    function transposeNoteSemitones(note, delta) {
+      if (!note || note.pitch === 'p') return note;
+      const semi = NOTE_MAP[note.pitch] ? NOTE_MAP[note.pitch].semi : 0;
+      const curMidi = (note.octave + 1) * 12 + semi;
+      const minMidi = (MIN_OCTAVE + 1) * 12;      // C3
+      const maxMidi = (MAX_OCTAVE + 1) * 12 + 11; // B7
+      const nextMidi = Math.min(maxMidi, Math.max(minMidi, curMidi + delta));
+      const nextOct = Math.floor(nextMidi / 12) - 1;
+      const nextPitch = CHROMATIC_KEYS[nextMidi % 12];
+      return {
+        pitch: nextPitch,
+        octave: nextOct,
+        duration: note.duration,
+        dotted: Boolean(note.dotted)
+      };
+    }
+
+    function formatBeatKey(beat) {
+      return String(Math.round(beat * 10000));
+    }
+
+    function buildBeatXMap(tracks, opts = {}) {
+      const startX = typeof opts.startX === 'number' ? opts.startX : 108;
+      const pxPerBeat = typeof opts.pxPerBeat === 'number' ? opts.pxPerBeat : 46;
+      const minGap = typeof opts.minGap === 'number' ? opts.minGap : 34;
+      const measureBeats = typeof opts.measureBeats === 'number' ? opts.measureBeats : 4;
+      const barPad = typeof opts.barPad === 'number' ? opts.barPad : 14;
+
+      const beatValues = new Set([0]);
+      let maxBeat = 0;
+
+      (tracks || []).forEach(track => {
+        const tl = buildTrackTimeline(track.notes);
+        if (tl.totalBeats > maxBeat) maxBeat = tl.totalBeats;
+        tl.events.forEach(ev => {
+          beatValues.add(Math.round(ev.startBeat * 10000) / 10000);
+          beatValues.add(Math.round(ev.endBeat * 10000) / 10000);
+        });
+      });
+
+      const measureEnd = Math.max(measureBeats, Math.ceil(maxBeat / measureBeats) * measureBeats);
+      for (let b = measureBeats; b <= measureEnd; b += measureBeats) {
+        beatValues.add(b);
+      }
+
+      const sortedBeats = Array.from(beatValues).sort((a, b) => a - b);
+      const xByKey = {};
+      let prevBeat = 0;
+      let prevX = startX;
+      xByKey[formatBeatKey(0)] = startX;
+
+      for (let i = 1; i < sortedBeats.length; i++) {
+        const b = sortedBeats[i];
+        const deltaBeat = b - prevBeat;
+        const rawGap = Math.max(minGap, deltaBeat * pxPerBeat);
+        const crossesBar = Math.floor((prevBeat + 1e-6) / measureBeats) < Math.floor((b - 1e-6) / measureBeats);
+        const extraBar = crossesBar ? barPad : 0;
+        const x = prevX + rawGap + extraBar;
+        xByKey[formatBeatKey(b)] = x;
+        prevBeat = b;
+        prevX = x;
+      }
+
+      const barBeats = [];
+      for (let b = measureBeats; b <= measureEnd; b += measureBeats) {
+        barBeats.push({ beat: b, x: xByKey[formatBeatKey(b)] });
+      }
+
+      const endBeatX = xByKey[formatBeatKey(maxBeat)] !== undefined ? xByKey[formatBeatKey(maxBeat)] : prevX;
+      return {
+        startX: startX,
+        maxBeat: maxBeat,
+        endBeatX: endBeatX,
+        lastX: prevX,
+        barBeats: barBeats,
+        getX: (beat) => {
+          const k = formatBeatKey(beat);
+          if (xByKey[k] !== undefined) return xByKey[k];
+          return startX + beat * pxPerBeat;
+        }
+      };
+    }
+
+    function hasOctaveNotes(tracks, targetOctave) {
+      return (tracks || []).some(t =>
+        (t.notes || []).some(n => n.pitch !== 'p' && n.octave === targetOctave)
+      );
+    }
+
+    /* === CORE_LOGIC_END === */
+
     /* ==========================================================================
-       2. СТАН ДОДАТКУ
+       2. СТАН ДОДАТКУ (1–4 ТРЕКИ, РЕЖИМ ПІАНІНО / НОТНИЙ СТАН / ОБИДВА)
        ========================================================================== */
+    let trackUidSeq = 1;
+
+    function createTrackFromTemplate(tplIndex, notes = []) {
+      const tpl = VOICE_TEMPLATES[tplIndex % VOICE_TEMPLATES.length];
+      return {
+        id: `${tpl.id}_${trackUidSeq++}`,
+        templateId: tpl.id,
+        name: tpl.name,
+        slug: tpl.slug,
+        color: tpl.color,
+        bg: tpl.bg,
+        clef: tpl.clef,
+        defaultDuration: 4,
+        defaultOctave: tpl.defaultOctave,
+        waveform: tpl.waveform,
+        volume: tpl.volume,
+        muted: false,
+        solo: false,
+        notes: notes
+      };
+    }
+
     const state = {
       name: 'Melodiya',
       bpm: 120,
-      defaultDuration: 4,
-      defaultOctave: 5,
+      tracks: [createTrackFromTemplate(0, [])],
+      activeTrackId: '',
       currentDuration: 4,
       currentDotted: false,
-      mode: 'record',       // 'record' | 'practice'
+      currentSharp: false,
+      mode: 'record',           // 'record' | 'practice'
+      viewMode: 'both',         // 'piano' | 'staff' | 'both'
+      staffViewMode: 'active',  // 'active' | 'score'
+      highlightActiveTrack: true,
+      dimOtherTracks: true,
+      showStaffLabels: true,
       showLatin: true,
+      showOctave3: false,
       showOctave7: false,
       kbOctave: 5,
-      waveform: 'square',   // 'square' | 'triangle'
-      volume: 0.35,
-      notes: [],            // Масив об'єктів: { pitch: 'c'|'c#'|...|'p', octave: 4..7, duration: 1..32, dotted: boolean }
-      selectedIndex: -1,    // Індекс виділеної ноти в стрічці (-1 = немає виділення)
+      selectedIndex: -1,
       isPlaying: false,
-      playTimer: null,
-      playingIndex: -1
+      playingTrackOnlyId: null,
+      playingNotesByTrack: {},  // { [trackId]: noteIndex }
+      playheadBeat: null,
+      staffHover: null
     };
+    state.activeTrackId = state.tracks[0].id;
+
+    function getActiveTrack() {
+      return state.tracks.find(t => t.id === state.activeTrackId) || state.tracks[0];
+    }
+
+    function setActiveTrack(trackId) {
+      const found = state.tracks.find(t => t.id === trackId);
+      if (!found) return;
+      state.activeTrackId = found.id;
+      state.selectedIndex = -1;
+      state.staffHover = null;
+
+      // Автоматично показуємо 3-тю октаву для баса або якщо в треку є низькі ноти
+      if ((found.defaultOctave === 3 || found.clef === 'bass' || hasOctaveNotes([found], 3)) && !state.showOctave3) {
+        state.showOctave3 = true;
+        els.btnToggleOct3.textContent = 'Сховати 3-тю октаву';
+        renderPiano();
+      }
+      if (found.defaultOctave === 3 && state.kbOctave > 4) {
+        state.kbOctave = 3;
+        els.kbOctaveSelect.value = '3';
+        renderPiano();
+      }
+
+      syncHeaderFieldsToActiveTrack();
+      updateUI();
+    }
 
     /* ==========================================================================
-       3. АУДІОДВИЖОК (WEB AUDIO API)
+       3. АУДІОДВИЖОК (WEB AUDIO API + БАГАТОГОЛОСНИЙ LOOKAHEAD-ПЛАНУВАЛЬНИК)
        ========================================================================== */
     let audioCtx = null;
+    let playbackTimers = { schedulerId: null, rafId: null, stopId: null };
+    let activeOscNodes = [];
 
     function getAudioContext() {
       if (!audioCtx) {
@@ -981,99 +1761,114 @@
       return audioCtx;
     }
 
-    /**
-     * Розрахунок частоти ноти в Гц (рівномірно-темперований стрій, A4 = 440 Гц)
-     */
-    function getNoteFrequency(pitch, octave) {
-      if (pitch === 'p' || !NOTE_MAP[pitch]) return 0;
-      const semi = NOTE_MAP[pitch].semi;
-      const midi = (octave + 1) * 12 + semi;
-      return 440 * Math.pow(2, (midi - 69) / 12);
-    }
-
-    /**
-     * Відтворення однієї ноти з плавною огинаючою (без клацань)
-     */
-    function playTone(pitch, octave, durationSec) {
+    function scheduleToneAt(pitch, octave, whenSec, durationSec, waveform, volume, polyScale = 1) {
       if (pitch === 'p') return;
       const freq = getNoteFrequency(pitch, octave);
       if (!freq) return;
 
       try {
         const ctx = getAudioContext();
-        const now = ctx.currentTime;
+        const start = Math.max(ctx.currentTime, whenSec);
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
 
-        osc.type = state.waveform;
-        osc.frequency.setValueAtTime(freq, now);
+        osc.type = waveform || 'square';
+        osc.frequency.setValueAtTime(freq, start);
 
-        // Обмеження гучності для меандра, щоб звук був комфортним у класі
-        const peakGain = Math.max(0.001, state.volume * (state.waveform === 'square' ? 0.25 : 0.45));
+        const baseGain = (volume || 0.35) * (osc.type === 'square' ? 0.24 : 0.44) * polyScale;
+        const peakGain = Math.max(0.001, baseGain);
         const attack = 0.012;
-        const release = Math.min(0.04, durationSec * 0.25);
-        const endTime = now + Math.max(0.05, durationSec);
+        const dur = Math.max(0.05, durationSec);
+        const release = Math.min(0.04, dur * 0.25);
+        const endTime = start + dur;
 
-        gain.gain.setValueAtTime(0.0001, now);
-        gain.gain.linearRampToValueAtTime(peakGain, now + attack);
-        gain.gain.setValueAtTime(peakGain, Math.max(now + attack, endTime - release));
+        gain.gain.setValueAtTime(0.0001, start);
+        gain.gain.linearRampToValueAtTime(peakGain, start + attack);
+        gain.gain.setValueAtTime(peakGain, Math.max(start + attack, endTime - release));
         gain.gain.exponentialRampToValueAtTime(0.0001, endTime);
 
         osc.connect(gain);
         gain.connect(ctx.destination);
 
-        osc.start(now);
-        osc.stop(endTime + 0.01);
+        const entry = { osc, gain };
+        activeOscNodes.push(entry);
+        osc.onended = () => {
+          const idx = activeOscNodes.indexOf(entry);
+          if (idx >= 0) activeOscNodes.splice(idx, 1);
+        };
+
+        osc.start(start);
+        osc.stop(endTime + 0.015);
       } catch (err) {
         console.error('Помилка Web Audio API:', err);
       }
     }
 
-    /**
-     * Тривалість ноти в мілісекундах відповідно до BPM
-     */
-    function getNoteDurationMs(duration, dotted) {
-      const wholeNoteMs = (60000 / state.bpm) * 4;
-      let ms = wholeNoteMs / duration;
-      if (dotted) ms *= 1.5;
-      return ms;
+    function playSinglePreviewNote(pitch, octave, duration, dotted) {
+      const track = getActiveTrack();
+      const durMs = getNoteDurationMs(duration, dotted, state.bpm);
+      const ctx = getAudioContext();
+      scheduleToneAt(pitch, octave, ctx.currentTime, Math.min(durMs / 1000, 0.8), track.waveform, track.volume, 1);
     }
 
     /* ==========================================================================
        4. ПОСИЛАННЯ НА DOM-ЕЛЕМЕНТИ
        ========================================================================== */
     const els = {
+      btnViewPiano: document.getElementById('btnViewPiano'),
+      btnViewStaff: document.getElementById('btnViewStaff'),
+      btnViewBoth: document.getElementById('btnViewBoth'),
       melodyName: document.getElementById('melodyName'),
       bpmRange: document.getElementById('bpmRange'),
       bpmNumber: document.getElementById('bpmNumber'),
       defaultDuration: document.getElementById('defaultDuration'),
       defaultOctave: document.getElementById('defaultOctave'),
       presetSelect: document.getElementById('presetSelect'),
+      tracksList: document.getElementById('tracksList'),
+      btnAddTrack: document.getElementById('btnAddTrack'),
+      tracksSyncHint: document.getElementById('tracksSyncHint'),
       durationButtons: document.getElementById('durationButtons'),
+      btnSharp: document.getElementById('btnSharp'),
       btnDotted: document.getElementById('btnDotted'),
       btnAddPause: document.getElementById('btnAddPause'),
       btnModeRecord: document.getElementById('btnModeRecord'),
       btnModePractice: document.getElementById('btnModePractice'),
-      btnPlay: document.getElementById('btnPlay'),
+      btnPlayAll: document.getElementById('btnPlayAll'),
+      btnPlayActive: document.getElementById('btnPlayActive'),
       btnStop: document.getElementById('btnStop'),
-      waveSelect: document.getElementById('waveSelect'),
-      volumeSlider: document.getElementById('volumeSlider'),
-      volumeValue: document.getElementById('volumeValue'),
       chkShowLatin: document.getElementById('chkShowLatin'),
+      pianoSection: document.getElementById('pianoSection'),
       kbOctaveSelect: document.getElementById('kbOctaveSelect'),
+      btnToggleOct3: document.getElementById('btnToggleOct3'),
       btnToggleOct7: document.getElementById('btnToggleOct7'),
       pianoKeyboard: document.getElementById('pianoKeyboard'),
+      staffSection: document.getElementById('staffSection'),
+      staffActiveBadge: document.getElementById('staffActiveBadge'),
+      btnClefTreble: document.getElementById('btnClefTreble'),
+      btnClefBass: document.getElementById('btnClefBass'),
+      btnStaffModeActive: document.getElementById('btnStaffModeActive'),
+      btnStaffModeScore: document.getElementById('btnStaffModeScore'),
+      chkHighlightActive: document.getElementById('chkHighlightActive'),
+      chkDimOthers: document.getElementById('chkDimOthers'),
+      chkStaffLabels: document.getElementById('chkStaffLabels'),
+      staffScroll: document.getElementById('staffScroll'),
+      staffContainer: document.getElementById('staffContainer'),
+      staffHoverHint: document.getElementById('staffHoverHint'),
+      activeTrackStripBadge: document.getElementById('activeTrackStripBadge'),
       noteCount: document.getElementById('noteCount'),
-      noteStrip: document.getElementById('noteStrip'),
-      selectionHint: document.getElementById('selectionHint'),
+      btnPitchUp: document.getElementById('btnPitchUp'),
+      btnPitchDown: document.getElementById('btnPitchDown'),
       btnMoveLeft: document.getElementById('btnMoveLeft'),
       btnMoveRight: document.getElementById('btnMoveRight'),
       btnDeleteSelected: document.getElementById('btnDeleteSelected'),
       btnDeselect: document.getElementById('btnDeselect'),
       btnUndo: document.getElementById('btnUndo'),
       btnClear: document.getElementById('btnClear'),
+      noteStrip: document.getElementById('noteStrip'),
+      selectionHint: document.getElementById('selectionHint'),
+      rtttlTracksList: document.getElementById('rtttlTracksList'),
       rtttlOutput: document.getElementById('rtttlOutput'),
-      btnCopyRtttl: document.getElementById('btnCopyRtttl'),
+      btnCopyAllRtttl: document.getElementById('btnCopyAllRtttl'),
       btnLoadRtttl: document.getElementById('btnLoadRtttl'),
       statusMsg: document.getElementById('statusMsg')
     };
@@ -1081,8 +1876,16 @@
     /* ==========================================================================
        5. ГЕНЕРАЦІЯ ВІРТУАЛЬНОГО ПІАНІНО
        ========================================================================== */
+    function getVisibleOctaves() {
+      const octaves = [];
+      if (state.showOctave3) octaves.push(3);
+      octaves.push(4, 5, 6);
+      if (state.showOctave7) octaves.push(7);
+      return octaves;
+    }
+
     function renderPiano() {
-      const octaves = state.showOctave7 ? [4, 5, 6, 7] : [4, 5, 6];
+      const octaves = getVisibleOctaves();
       els.pianoKeyboard.innerHTML = '';
       els.pianoKeyboard.classList.toggle('hide-latin', !state.showLatin);
 
@@ -1090,7 +1893,6 @@
         const octBlock = document.createElement('div');
         octBlock.className = 'octave-block';
 
-        // Спочатку додаємо білі клавіші
         NOTE_DEFS.filter(n => !n.isBlack).forEach(n => {
           const btn = document.createElement('button');
           btn.type = 'button';
@@ -1119,7 +1921,6 @@
           octBlock.appendChild(btn);
         });
 
-        // Потім додаємо чорні клавіші (дієзи)
         NOTE_DEFS.filter(n => n.isBlack).forEach(n => {
           const btn = document.createElement('button');
           btn.type = 'button';
@@ -1156,8 +1957,7 @@
     }
 
     function handlePianoKeyPress(pitch, octave, keyEl) {
-      const durMs = getNoteDurationMs(state.currentDuration, state.currentDotted);
-      playTone(pitch, octave, Math.min(durMs / 1000, 0.8));
+      playSinglePreviewNote(pitch, octave, state.currentDuration, state.currentDotted);
 
       if (keyEl) {
         keyEl.classList.add('active');
@@ -1177,40 +1977,251 @@
     }
 
     /* ==========================================================================
-       6. КЕРУВАННЯ ПОСЛІДОВНІСТЮ НОТ ТА ВІДОБРАЖЕННЯ СТРІЧКИ
+       6. КЕРУВАННЯ ТРЕКАМИ (ДО 4 ГОЛОСІВ) ТА ПОСЛІДОВНІСТЮ НОТ
        ========================================================================== */
+    function renderTracksPanel() {
+      els.tracksList.innerHTML = '';
+      els.btnAddTrack.disabled = state.tracks.length >= MAX_TRACKS;
+
+      const beatSummary = [];
+      state.tracks.forEach((track) => {
+        const tl = buildTrackTimeline(track.notes);
+        beatSummary.push(tl.totalBeats);
+        const isActive = track.id === state.activeTrackId;
+
+        const row = document.createElement('div');
+        row.className = 'track-row';
+        if (isActive) {
+          row.classList.add('active');
+          row.style.borderColor = track.color;
+        }
+        if (track.muted) row.classList.add('muted');
+
+        const main = document.createElement('div');
+        main.className = 'track-main';
+
+        const dot = document.createElement('span');
+        dot.className = 'track-dot';
+        dot.style.backgroundColor = track.color;
+        main.appendChild(dot);
+
+        if (isActive) {
+          const pill = document.createElement('span');
+          pill.className = 'track-active-pill';
+          pill.style.backgroundColor = track.color;
+          pill.textContent = 'Активний';
+          main.appendChild(pill);
+        }
+
+        const nameInput = document.createElement('input');
+        nameInput.type = 'text';
+        nameInput.className = 'track-name-input';
+        nameInput.value = track.name;
+        nameInput.maxLength = 18;
+        nameInput.title = 'Назва треку / голосу';
+        nameInput.addEventListener('click', (e) => e.stopPropagation());
+        nameInput.addEventListener('input', (e) => {
+          track.name = e.target.value.trim() || 'Голос';
+          updateRtttlOutputs();
+          renderStaff();
+          updateBadges();
+        });
+        main.appendChild(nameInput);
+
+        const meta = document.createElement('span');
+        meta.className = 'track-meta';
+        const beatsRounded = Math.round(tl.totalBeats * 100) / 100;
+        const barsCount = Math.round((tl.totalBeats / 4) * 100) / 100;
+        meta.textContent = `${track.notes.length} нот · ${beatsRounded} долей (${barsCount} такт.)`;
+        main.appendChild(meta);
+
+        const controls = document.createElement('div');
+        controls.className = 'track-controls';
+        controls.addEventListener('click', (e) => e.stopPropagation());
+
+        const clefSel = document.createElement('select');
+        clefSel.title = 'Нотний ключ треку';
+        clefSel.innerHTML = '<option value="treble">𝄞 Скрипк.</option><option value="bass">𝄢 Бас.</option>';
+        clefSel.value = track.clef;
+        clefSel.addEventListener('change', (e) => {
+          track.clef = e.target.value;
+          updateUI();
+        });
+        controls.appendChild(clefSel);
+
+        const waveSel = document.createElement('select');
+        waveSel.title = 'Тембр голосу';
+        waveSel.innerHTML = '<option value="square">Меандр</option><option value="triangle">Синтезатор</option>';
+        waveSel.value = track.waveform;
+        waveSel.addEventListener('change', (e) => {
+          track.waveform = e.target.value;
+        });
+        controls.appendChild(waveSel);
+
+        const volWrap = document.createElement('label');
+        volWrap.className = 'track-vol';
+        volWrap.title = 'Гучність треку';
+        volWrap.innerHTML = '🔊';
+        const volRange = document.createElement('input');
+        volRange.type = 'range';
+        volRange.min = '0';
+        volRange.max = '100';
+        volRange.value = String(Math.round(track.volume * 100));
+        volRange.addEventListener('input', (e) => {
+          track.volume = parseInt(e.target.value, 10) / 100;
+        });
+        volWrap.appendChild(volRange);
+        controls.appendChild(volWrap);
+
+        const btnMute = document.createElement('button');
+        btnMute.type = 'button';
+        btnMute.className = 'btn btn-xs btn-mute' + (track.muted ? ' on' : '');
+        btnMute.textContent = 'M';
+        btnMute.title = 'Вимкнути звук треку (Mute)';
+        btnMute.addEventListener('click', () => {
+          track.muted = !track.muted;
+          renderTracksPanel();
+        });
+        controls.appendChild(btnMute);
+
+        const btnSolo = document.createElement('button');
+        btnSolo.type = 'button';
+        btnSolo.className = 'btn btn-xs btn-solo' + (track.solo ? ' on' : '');
+        btnSolo.textContent = 'S';
+        btnSolo.title = 'Слухати лише цей трек (Solo)';
+        btnSolo.addEventListener('click', () => {
+          track.solo = !track.solo;
+          renderTracksPanel();
+        });
+        controls.appendChild(btnSolo);
+
+        if (state.tracks.length > 1) {
+          const btnDel = document.createElement('button');
+          btnDel.type = 'button';
+          btnDel.className = 'btn btn-xs';
+          btnDel.textContent = '✕';
+          btnDel.title = 'Видалити трек';
+          btnDel.addEventListener('click', () => removeTrack(track.id));
+          controls.appendChild(btnDel);
+        }
+
+        row.addEventListener('click', () => {
+          if (state.activeTrackId !== track.id) {
+            setActiveTrack(track.id);
+          }
+        });
+
+        row.appendChild(main);
+        row.appendChild(controls);
+        els.tracksList.appendChild(row);
+      });
+
+      if (state.tracks.length > 1) {
+        const nonZero = beatSummary.filter(b => b > 0);
+        const allEqual = nonZero.length <= 1 || nonZero.every(b => Math.abs(b - nonZero[0]) < 1e-4);
+        if (!allEqual) {
+          els.tracksSyncHint.className = 'tracks-sync-hint warn';
+          const parts = state.tracks.map((t, idx) => `${t.name}: ${Math.round(beatSummary[idx] * 100) / 100} д.`);
+          els.tracksSyncHint.textContent = `Увага: партії мають різну довжину (${parts.join(' · ')}). Для синхронного фіналу на micro:bit вирівняйте довжини паузами або нотами.`;
+        } else {
+          els.tracksSyncHint.className = 'tracks-sync-hint';
+          els.tracksSyncHint.textContent = 'Усі заповнені партії синхронізовані за довжиною.';
+        }
+      } else {
+        els.tracksSyncHint.className = 'tracks-sync-hint';
+        els.tracksSyncHint.textContent = 'Зараз 1 трек. Натисніть «+ Додати трек», щоб додати Альт, Тенор або Бас (до 4 голосів).';
+      }
+    }
+
+    function addTrack() {
+      if (state.tracks.length >= MAX_TRACKS) return;
+      const usedTemplates = new Set(state.tracks.map(t => t.templateId));
+      let nextIdx = VOICE_TEMPLATES.findIndex(tpl => !usedTemplates.has(tpl.id));
+      if (nextIdx < 0) nextIdx = state.tracks.length % VOICE_TEMPLATES.length;
+
+      const newTrack = createTrackFromTemplate(nextIdx, []);
+      state.tracks.push(newTrack);
+      // Якщо стало 2 треки і активний режим показу нотного стану — у партитурі одразу зручно бачити всі голоси
+      if (state.tracks.length > 1) {
+        state.staffViewMode = 'score';
+      }
+      setActiveTrack(newTrack.id);
+    }
+
+    function removeTrack(trackId) {
+      if (state.tracks.length <= 1) return;
+      stopPlayback();
+      const idx = state.tracks.findIndex(t => t.id === trackId);
+      if (idx < 0) return;
+      state.tracks.splice(idx, 1);
+      if (state.activeTrackId === trackId) {
+        state.activeTrackId = state.tracks[Math.max(0, idx - 1)].id;
+        state.selectedIndex = -1;
+      }
+      syncHeaderFieldsToActiveTrack();
+      updateUI();
+    }
+
     function addNoteToSequence(noteObj) {
-      if (state.selectedIndex >= 0 && state.selectedIndex < state.notes.length) {
-        // Вставляємо одразу після виділеної ноти
-        state.notes.splice(state.selectedIndex + 1, 0, noteObj);
+      const track = getActiveTrack();
+      if (state.selectedIndex >= 0 && state.selectedIndex < track.notes.length) {
+        track.notes.splice(state.selectedIndex + 1, 0, noteObj);
         state.selectedIndex++;
       } else {
-        state.notes.push(noteObj);
+        track.notes.push(noteObj);
       }
       updateUI();
     }
 
+    function selectNoteAt(idx, shouldPlay = true) {
+      const track = getActiveTrack();
+      if (idx < 0 || idx >= track.notes.length) return;
+      const n = track.notes[idx];
+      if (state.selectedIndex === idx) {
+        if (shouldPlay && n.pitch !== 'p') {
+          playSinglePreviewNote(n.pitch, n.octave, n.duration, n.dotted);
+          flashPianoKey(n.pitch, n.octave, 220);
+        }
+      } else {
+        state.selectedIndex = idx;
+        state.currentDuration = n.duration;
+        state.currentDotted = Boolean(n.dotted);
+        if (n.pitch !== 'p') {
+          state.currentSharp = n.pitch.includes('#');
+          if (shouldPlay) {
+            playSinglePreviewNote(n.pitch, n.octave, n.duration, n.dotted);
+            flashPianoKey(n.pitch, n.octave, 220);
+          }
+        }
+        updateUI();
+      }
+    }
+
     function renderNoteStrip() {
-      els.noteCount.textContent = state.notes.length;
+      const track = getActiveTrack();
+      els.noteCount.textContent = track.notes.length;
       els.noteStrip.innerHTML = '';
 
-      if (state.notes.length === 0) {
+      const playingIdx = state.playingNotesByTrack[track.id];
+
+      if (track.notes.length === 0) {
         els.noteStrip.innerHTML = `
           <div class="note-strip-empty">
-            Натискайте клавіші піаніно вище, щоб додати ноти, або оберіть готовий приклад.
+            Натискайте клавіші піаніно або клікайте по нотному стану вище, щоб додати ноти у партію «${track.name}».
           </div>
         `;
       } else {
-        state.notes.forEach((n, idx) => {
+        track.notes.forEach((n, idx) => {
           const chip = document.createElement('div');
           chip.className = 'note-chip';
           if (n.pitch === 'p') chip.classList.add('is-pause');
           if (idx === state.selectedIndex) chip.classList.add('selected');
-          if (idx === state.playingIndex) chip.classList.add('playing');
+          if (idx === playingIdx) chip.classList.add('playing');
 
+          const def = NOTE_MAP[n.pitch];
           const nameText = n.pitch === 'p'
             ? 'Пауза'
-            : `${NOTE_MAP[n.pitch].ua}${n.octave}`;
+            : `${def ? def.ua : n.pitch}${n.octave}`;
           const durText = (DURATION_LABELS[n.duration] || `1/${n.duration}`) + (n.dotted ? ' .' : '');
 
           chip.innerHTML = `
@@ -1219,41 +2230,26 @@
             <span class="chip-dur">${durText}</span>
           `;
 
-          chip.addEventListener('click', () => {
-            if (state.selectedIndex === idx) {
-              // Повторний клік — прослухати ноту
-              if (n.pitch !== 'p') {
-                playTone(n.pitch, n.octave, getNoteDurationMs(n.duration, n.dotted) / 1000);
-                flashPianoKey(n.pitch, n.octave, 220);
-              }
-            } else {
-              state.selectedIndex = idx;
-              // Синхронізуємо панель тривалості з вибраною нотою
-              state.currentDuration = n.duration;
-              state.currentDotted = n.dotted;
-              if (n.pitch !== 'p') {
-                playTone(n.pitch, n.octave, Math.min(getNoteDurationMs(n.duration, n.dotted) / 1000, 0.5));
-                flashPianoKey(n.pitch, n.octave, 220);
-              }
-              updateUI();
-            }
-          });
-
+          chip.addEventListener('click', () => selectNoteAt(idx, true));
           els.noteStrip.appendChild(chip);
         });
       }
 
-      // Оновлення підказки та стану кнопок редагування
-      const hasSel = state.selectedIndex >= 0 && state.selectedIndex < state.notes.length;
+      const hasSel = state.selectedIndex >= 0 && state.selectedIndex < track.notes.length;
+      const selNote = hasSel ? track.notes[state.selectedIndex] : null;
+      const isNoteSel = Boolean(selNote && selNote.pitch !== 'p');
+
+      els.btnPitchUp.disabled = !isNoteSel;
+      els.btnPitchDown.disabled = !isNoteSel;
       els.btnMoveLeft.disabled = !hasSel || state.selectedIndex === 0;
-      els.btnMoveRight.disabled = !hasSel || state.selectedIndex === state.notes.length - 1;
+      els.btnMoveRight.disabled = !hasSel || state.selectedIndex === track.notes.length - 1;
       els.btnDeleteSelected.disabled = !hasSel;
       els.btnDeselect.disabled = !hasSel;
-      els.btnUndo.disabled = state.notes.length === 0;
-      els.btnClear.disabled = state.notes.length === 0;
+      els.btnUndo.disabled = track.notes.length === 0;
+      els.btnClear.disabled = track.notes.length === 0;
 
       if (hasSel) {
-        els.selectionHint.textContent = `Вибрано ноту №${state.selectedIndex + 1}: змініть її тривалість/крапку кнопками вище або натисніть клавішу піаніно, щоб вставити нову ноту після неї.`;
+        els.selectionHint.textContent = `Вибрано ноту №${state.selectedIndex + 1} (${track.name}): змініть тривалість, крапку, дієз, висоту (↑/↓) або поставте нову ноту після неї.`;
       } else {
         els.selectionHint.textContent = '';
       }
@@ -1265,402 +2261,614 @@
         const d = parseInt(btn.dataset.dur, 10);
         btn.classList.toggle('btn-active', d === state.currentDuration);
       });
+      els.btnSharp.classList.toggle('btn-sharp-active', state.currentSharp);
       els.btnDotted.classList.toggle('btn-warning-active', state.currentDotted);
       els.btnModeRecord.classList.toggle('btn-active', state.mode === 'record');
       els.btnModePractice.classList.toggle('btn-active', state.mode === 'practice');
+
+      const activeTrack = getActiveTrack();
+      els.btnClefTreble.classList.toggle('btn-active', activeTrack.clef === 'treble');
+      els.btnClefBass.classList.toggle('btn-active', activeTrack.clef === 'bass');
+
+      els.btnStaffModeActive.classList.toggle('btn-active', state.staffViewMode === 'active');
+      els.btnStaffModeScore.classList.toggle('btn-active', state.staffViewMode === 'score');
+      els.btnStaffModeScore.disabled = state.tracks.length < 2 && state.staffViewMode !== 'score';
+
+      els.btnViewPiano.classList.toggle('active', state.viewMode === 'piano');
+      els.btnViewStaff.classList.toggle('active', state.viewMode === 'staff');
+      els.btnViewBoth.classList.toggle('active', state.viewMode === 'both');
+
+      els.pianoSection.classList.toggle('hidden', state.viewMode === 'staff');
+      els.staffSection.classList.toggle('hidden', state.viewMode === 'piano');
+    }
+
+    function updateBadges() {
+      const track = getActiveTrack();
+      [els.staffActiveBadge, els.activeTrackStripBadge].forEach(badge => {
+        badge.textContent = track.name;
+        badge.style.backgroundColor = track.color;
+      });
+    }
+
+    function syncHeaderFieldsToActiveTrack() {
+      const track = getActiveTrack();
+      els.melodyName.value = state.name;
+      els.bpmRange.value = state.bpm;
+      els.bpmNumber.value = state.bpm;
+      els.defaultDuration.value = String(track.defaultDuration);
+      els.defaultOctave.value = String(track.defaultOctave);
     }
 
     /* ==========================================================================
-       7. ГЕНЕРАЦІЯ ТА ПАРСИНГ RTTTL
+       7. ІНТЕРАКТИВНИЙ НОТНИЙ СТАН ТА ПАРТИТУРА (ЧИСТИЙ SVG БЕЗ ШРИФТІВ)
        ========================================================================== */
-    function sanitizeRtttlName(raw) {
-      const cleaned = raw.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 24);
-      return cleaned || 'Melodiya';
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+
+    function svgEl(tag, attrs = {}) {
+      const el = document.createElementNS(SVG_NS, tag);
+      for (const [k, v] of Object.entries(attrs)) {
+        el.setAttribute(k, String(v));
+      }
+      return el;
     }
 
-    function generateRtttl() {
-      const safeName = sanitizeRtttlName(state.name);
-      const header = `${safeName}:d=${state.defaultDuration},o=${state.defaultOctave},b=${state.bpm}:`;
+    function drawTrebleClefSvg(parent, x, line0Y, stepY, color) {
+      // Центр скрипичного ключа — лінійка Соль4 (offset = 2)
+      const g4Y = line0Y - 2 * stepY;
+      const d = [
+        `M ${x + 3} ${line0Y + 12}`,
+        `C ${x - 7} ${line0Y + 14}, ${x - 8} ${line0Y + 3}, ${x - 1} ${line0Y + 1}`,
+        `C ${x + 7} ${line0Y - 2}, ${x + 6} ${g4Y - 28}, ${x + 2} ${g4Y - 29}`,
+        `C ${x - 4} ${g4Y - 30}, ${x - 3} ${g4Y - 10}, ${x + 1} ${line0Y + 12}`,
+        `M ${x + 2} ${g4Y + 6}`,
+        `C ${x - 7} ${g4Y + 6}, ${x - 9} ${g4Y - 6}, ${x + 1} ${g4Y - 7}`,
+        `C ${x + 11} ${g4Y - 8}, ${x + 12} ${line0Y - 2}, ${x + 1} ${line0Y - 1}`,
+        `C ${x - 8} ${line0Y}, ${x - 9} ${line0Y - 12}, ${x + 2} ${g4Y - 12}`
+      ].join(' ');
+      parent.appendChild(svgEl('path', {
+        d: d,
+        fill: 'none',
+        stroke: color,
+        'stroke-width': 2.1,
+        'stroke-linecap': 'round',
+        'stroke-linejoin': 'round'
+      }));
+      parent.appendChild(svgEl('circle', { cx: x + 2, cy: line0Y + 12, r: 2.3, fill: color }));
+    }
 
-      const tokens = state.notes.map(n => {
-        const durPart = (n.duration !== state.defaultDuration) ? String(n.duration) : '';
-        if (n.pitch === 'p') {
-          return `${durPart}p${n.dotted ? '.' : ''}`;
+    function drawBassClefSvg(parent, x, line0Y, stepY, color) {
+      // Початок на 4-й лінійці Фа3 (offset = 6)
+      const f3Y = line0Y - 6 * stepY;
+      parent.appendChild(svgEl('circle', { cx: x - 4, cy: f3Y, r: 3.1, fill: color }));
+      const d = `M ${x - 4} ${f3Y} C ${x - 4} ${f3Y - 12}, ${x + 11} ${f3Y - 11}, ${x + 10} ${f3Y + 2} C ${x + 9} ${f3Y + 14}, ${x - 2} ${line0Y - 1}, ${x - 7} ${line0Y + 2}`;
+      parent.appendChild(svgEl('path', {
+        d: d,
+        fill: 'none',
+        stroke: color,
+        'stroke-width': 2.3,
+        'stroke-linecap': 'round'
+      }));
+      parent.appendChild(svgEl('circle', { cx: x + 15, cy: f3Y - stepY, r: 1.9, fill: color }));
+      parent.appendChild(svgEl('circle', { cx: x + 15, cy: f3Y + stepY, r: 1.9, fill: color }));
+    }
+
+    function drawSharpSvg(parent, x, y, color) {
+      const g = svgEl('g', { stroke: color, 'stroke-linecap': 'round' });
+      g.appendChild(svgEl('line', { x1: x - 3, y1: y - 9, x2: x - 3, y2: y + 9, 'stroke-width': 1.4 }));
+      g.appendChild(svgEl('line', { x1: x + 3, y1: y - 10, x2: x + 3, y2: y + 8, 'stroke-width': 1.4 }));
+      g.appendChild(svgEl('line', { x1: x - 6, y1: y - 2.5, x2: x + 6, y2: y - 4.5, 'stroke-width': 2.3 }));
+      g.appendChild(svgEl('line', { x1: x - 6, y1: y + 4.5, x2: x + 6, y2: y + 2.5, 'stroke-width': 2.3 }));
+      parent.appendChild(g);
+    }
+
+    function drawRestSvg(parent, x, line0Y, stepY, duration, dotted, color) {
+      const g = svgEl('g');
+      const midY = line0Y - 4 * stepY;
+      if (duration === 1) {
+        // Ціла пауза звисає з 4-ї лінійки (offset = 6)
+        const y4 = line0Y - 6 * stepY;
+        g.appendChild(svgEl('rect', { x: x - 6, y: y4, width: 12, height: 5, fill: color }));
+      } else if (duration === 2) {
+        // Половинна пауза лежить на 3-й лінійці (offset = 4)
+        g.appendChild(svgEl('rect', { x: x - 6, y: midY - 5, width: 12, height: 5, fill: color }));
+      } else if (duration === 4) {
+        const d = `M ${x - 2} ${midY - 12} L ${x + 4} ${midY - 5} L ${x - 3} ${midY + 1} L ${x + 4} ${midY + 8} C ${x - 1} ${midY + 7}, ${x - 4} ${midY + 11}, ${x + 2} ${midY + 14}`;
+        g.appendChild(svgEl('path', {
+          d: d,
+          fill: 'none',
+          stroke: color,
+          'stroke-width': 2.3,
+          'stroke-linecap': 'round',
+          'stroke-linejoin': 'round'
+        }));
+      } else {
+        const flagCount = duration === 8 ? 1 : duration === 16 ? 2 : 3;
+        g.appendChild(svgEl('line', {
+          x1: x + 5, y1: midY - 9, x2: x - 3, y2: midY + 11,
+          stroke: color, 'stroke-width': 1.9, 'stroke-linecap': 'round'
+        }));
+        for (let f = 0; f < flagCount; f++) {
+          const fy = midY - 7 + f * 6;
+          const fx = x + 4 - f * 2;
+          g.appendChild(svgEl('circle', { cx: fx - 4, cy: fy, r: 2.3, fill: color }));
+          g.appendChild(svgEl('path', {
+            d: `M ${fx - 3} ${fy + 1} Q ${fx} ${fy + 3}, ${fx + 2} ${fy - 1}`,
+            fill: 'none', stroke: color, 'stroke-width': 1.7, 'stroke-linecap': 'round'
+          }));
         }
-        const octPart = (n.octave !== state.defaultOctave) ? String(n.octave) : '';
-        // Стандартний формат: [тривалість][нота][крапка][октава] або [тривалість][нота][октава][крапка]
-        return `${durPart}${n.pitch}${octPart}${n.dotted ? '.' : ''}`;
+      }
+      if (dotted) {
+        g.appendChild(svgEl('circle', { cx: x + 11, cy: midY - stepY * 0.5, r: 2.3, fill: color }));
+      }
+      parent.appendChild(g);
+    }
+
+    function drawNoteSvg(parent, x, y, offset, line0Y, stepY, note, color, isGhost = false) {
+      const g = svgEl('g');
+      if (isGhost) g.setAttribute('opacity', '0.5');
+
+      // Додаткові лінійки
+      const ledgers = getLedgerLineOffsets(offset);
+      ledgers.forEach(lo => {
+        const ly = line0Y - lo * stepY;
+        g.appendChild(svgEl('line', {
+          x1: x - 11, y1: ly, x2: x + 11, y2: ly,
+          stroke: isGhost ? color : '#334155',
+          'stroke-width': 1.3
+        }));
       });
 
-      return header + tokens.join(',');
-    }
-
-    /**
-     * Парсер RTTTL-рядка в структуру додатку
-     */
-    function parseRtttl(rtttlStr) {
-      const cleanStr = rtttlStr.replace(/\r?\n/g, '').trim();
-      const parts = cleanStr.split(':');
-      if (parts.length < 3) {
-        throw new Error('Невірний формат RTTTL. Очікується структура Назва:параметри:ноти');
+      // Дієз
+      if (String(note.pitch).includes('#')) {
+        drawSharpSvg(g, x - 13, y, color);
       }
 
-      const name = sanitizeRtttlName(parts[0].trim());
-      const settingsStr = parts[1].trim();
-      const notesStr = parts.slice(2).join(':').trim();
+      // Головка ноти
+      if (note.duration === 1) {
+        g.appendChild(svgEl('ellipse', {
+          cx: x, cy: y, rx: 7.2, ry: 4.8,
+          fill: '#ffffff', stroke: color, 'stroke-width': 2.2
+        }));
+      } else if (note.duration === 2) {
+        g.appendChild(svgEl('ellipse', {
+          cx: x, cy: y, rx: 6.4, ry: 4.3,
+          fill: '#ffffff', stroke: color, 'stroke-width': 2.1,
+          transform: `rotate(-18 ${x} ${y})`
+        }));
+      } else {
+        g.appendChild(svgEl('ellipse', {
+          cx: x, cy: y, rx: 6.2, ry: 4.3,
+          fill: color,
+          transform: `rotate(-18 ${x} ${y})`
+        }));
+      }
 
-      let defDur = 4;
-      let defOct = 5;
-      let bpm = 120;
+      // Штиль і хвостики
+      if (note.duration >= 2) {
+        const dir = getStemDirection(offset);
+        const stemLen = 32;
+        const sx = dir === 'up' ? x + 5.6 : x - 5.6;
+        const sy1 = y;
+        const sy2 = dir === 'up' ? y - stemLen : y + stemLen;
+        g.appendChild(svgEl('line', {
+          x1: sx, y1: sy1, x2: sx, y2: sy2,
+          stroke: color, 'stroke-width': 1.8, 'stroke-linecap': 'round'
+        }));
 
-      // Парсинг заголовка (d=, o=, b=)
-      settingsStr.split(',').forEach(pair => {
-        const [k, v] = pair.split('=').map(s => s && s.trim().toLowerCase());
-        const num = parseInt(v, 10);
-        if (!isNaN(num)) {
-          if (k === 'd' && [1, 2, 4, 8, 16, 32].includes(num)) defDur = num;
-          if (k === 'o' && num >= 4 && num <= 7) defOct = num;
-          if (k === 'b' && num >= 25 && num <= 400) bpm = Math.min(300, Math.max(40, num));
+        const flags = note.duration === 8 ? 1 : note.duration === 16 ? 2 : note.duration === 32 ? 3 : 0;
+        for (let f = 0; f < flags; f++) {
+          const shift = f * 5.2;
+          if (dir === 'up') {
+            const fy = sy2 + shift;
+            g.appendChild(svgEl('path', {
+              d: `M ${sx} ${fy} C ${sx + 8} ${fy + 3}, ${sx + 9} ${fy + 9}, ${sx + 4} ${fy + 13}`,
+              fill: 'none', stroke: color, 'stroke-width': 1.9, 'stroke-linecap': 'round'
+            }));
+          } else {
+            const fy = sy2 - shift;
+            g.appendChild(svgEl('path', {
+              d: `M ${sx} ${fy} C ${sx + 8} ${fy - 3}, ${sx + 9} ${fy - 9}, ${sx + 4} ${fy - 13}`,
+              fill: 'none', stroke: color, 'stroke-width': 1.9, 'stroke-linecap': 'round'
+            }));
+          }
         }
+      }
+
+      // Крапка подовження
+      if (note.dotted) {
+        const dotY = (Math.abs(offset) % 2 === 0) ? y - stepY * 0.65 : y;
+        g.appendChild(svgEl('circle', { cx: x + 11.5, cy: dotY, r: 2.3, fill: color }));
+      }
+
+      parent.appendChild(g);
+    }
+
+    function getInsertionInfo(track, timeline) {
+      if (state.selectedIndex >= 0 && state.selectedIndex < timeline.events.length) {
+        const selEv = timeline.events[state.selectedIndex];
+        return { insertBeat: selEv.endBeat, afterIndex: state.selectedIndex };
+      }
+      return { insertBeat: timeline.totalBeats, afterIndex: timeline.events.length - 1 };
+    }
+
+    function renderStaff() {
+      const tracksToDraw = state.staffViewMode === 'score'
+        ? state.tracks
+        : [getActiveTrack()];
+
+      const stepY = 5.5;
+      const startX = 112;
+      const xMap = buildBeatXMap(tracksToDraw, {
+        startX: startX,
+        pxPerBeat: 46,
+        minGap: 36,
+        measureBeats: 4,
+        barPad: 16
       });
 
-      // Парсинг нот (допускає крапку до або після октави, пробіли, будь-який регістр)
-      const parsedNotes = [];
-      if (notesStr.length > 0) {
-        const rawTokens = notesStr.split(',');
-        const tokenRegex = /^(32|16|8|4|2|1)?([a-gp]#?)(\.)?([4-7])?(\.)?$/i;
+      const activeTrack = getActiveTrack();
+      const activeTimeline = buildTrackTimeline(activeTrack.notes);
+      const activeIns = getInsertionInfo(activeTrack, activeTimeline);
+      let insertX = xMap.getX(activeIns.insertBeat) + 18;
+      if (state.selectedIndex >= 0 && state.selectedIndex < activeTimeline.events.length - 1) {
+        const selEv = activeTimeline.events[state.selectedIndex];
+        insertX = (xMap.getX(selEv.startBeat) + xMap.getX(selEv.endBeat)) / 2 + 18;
+      }
+      const contentWidth = Math.max(760, Math.ceil(Math.max(xMap.lastX, insertX) + 70));
 
-        for (let raw of rawTokens) {
-          const token = raw.replace(/\s+/g, '').toLowerCase();
-          if (!token) continue;
+      // Розрахунок вертикальних зон для кожного треку
+      const rowLayouts = tracksToDraw.map((track) => {
+        let minOff = 0;
+        let maxOff = 8;
+        (track.notes || []).forEach(n => {
+          if (n.pitch === 'p') return;
+          const off = getStaffOffset(n.pitch, n.octave, track.clef);
+          if (off < minOff) minOff = off;
+          if (off > maxOff) maxOff = off;
+        });
+        if (track.id === activeTrack.id && state.staffHover) {
+          const ho = state.staffHover.offset;
+          if (ho < minOff) minOff = ho;
+          if (ho > maxOff) maxOff = ho;
+        }
+        const topPad = Math.max(46, (maxOff - 8) * stepY + 34);
+        const bottomPad = Math.max(46, (0 - minOff) * stepY + (state.showStaffLabels ? 36 : 26));
+        const staffHeight = 8 * stepY; // 44px
+        return {
+          track: track,
+          topPad: topPad,
+          bottomPad: bottomPad,
+          height: topPad + staffHeight + bottomPad
+        };
+      });
 
-          const match = token.match(tokenRegex);
-          if (!match) {
-            throw new Error(`Не вдалося розпізнати ноту: "${raw.trim()}"`);
+      const totalHeight = rowLayouts.reduce((sum, r) => sum + r.height, 0);
+      const svg = svgEl('svg', {
+        class: 'staff-svg',
+        width: contentWidth,
+        height: totalHeight,
+        viewBox: `0 0 ${contentWidth} ${totalHeight}`
+      });
+
+      // Наскрізні тактові риски в режимі партитури
+      let yCursor = 0;
+      const firstLineTop = rowLayouts[0].topPad;
+      const lastLayout = rowLayouts[rowLayouts.length - 1];
+      const lastLineBottom = totalHeight - lastLayout.bottomPad;
+
+      if (tracksToDraw.length > 1) {
+        svg.appendChild(svgEl('line', {
+          x1: 24, y1: firstLineTop, x2: 24, y2: lastLineBottom,
+          stroke: '#334155', 'stroke-width': 2.5
+        }));
+      }
+
+      rowLayouts.forEach((layout) => {
+        const track = layout.track;
+        const isActive = track.id === activeTrack.id;
+        const rowTop = yCursor;
+        const line4Y = rowTop + layout.topPad; // верхня лінійка (offset = 8)
+        const line0Y = line4Y + 8 * stepY;     // нижня лінійка (offset = 0)
+        yCursor += layout.height;
+
+        const rowGroup = svgEl('g');
+        const shouldDim = state.staffViewMode === 'score' && !isActive && state.dimOtherTracks;
+        if (shouldDim) {
+          rowGroup.setAttribute('opacity', '0.44');
+        }
+
+        // Підсвічування фону активної партії
+        if (isActive && state.highlightActiveTrack) {
+          rowGroup.appendChild(svgEl('rect', {
+            x: 4, y: rowTop + 3, width: contentWidth - 8, height: layout.height - 6,
+            rx: 8, fill: track.bg, stroke: track.color, 'stroke-width': 1.6
+          }));
+        }
+
+        // Мітка партії
+        const labelText = svgEl('text', {
+          x: 32, y: rowTop + 19,
+          fill: isActive ? track.color : '#475569',
+          'font-size': 12,
+          'font-weight': isActive ? 700 : 600,
+          'font-family': 'system-ui, sans-serif'
+        });
+        labelText.textContent = (isActive && state.highlightActiveTrack && state.staffViewMode === 'score')
+          ? `★ ${track.name} (активна партія)`
+          : track.name;
+        rowGroup.appendChild(labelText);
+
+        // 5 лінійок нотного стану
+        for (let l = 0; l < 5; l++) {
+          const ly = line0Y - l * 2 * stepY;
+          rowGroup.appendChild(svgEl('line', {
+            x1: 24, y1: ly, x2: contentWidth - 18, y2: ly,
+            stroke: isActive ? '#64748b' : '#94a3b8',
+            'stroke-width': 1.2
+          }));
+        }
+
+        // Початкова вертикальна лінія
+        rowGroup.appendChild(svgEl('line', {
+          x1: 24, y1: line4Y, x2: 24, y2: line0Y,
+          stroke: '#334155', 'stroke-width': 1.8
+        }));
+
+        // Тактові риски
+        xMap.barBeats.forEach(bar => {
+          rowGroup.appendChild(svgEl('line', {
+            x1: bar.x, y1: line4Y, x2: bar.x, y2: line0Y,
+            stroke: '#94a3b8', 'stroke-width': 1.2
+          }));
+          if (layout === rowLayouts[0]) {
+            const mNum = svgEl('text', {
+              x: bar.x + 3, y: line4Y - 6,
+              fill: '#94a3b8', 'font-size': 10, 'font-family': 'system-ui, sans-serif'
+            });
+            mNum.textContent = String(Math.round(bar.beat / 4) + 1);
+            rowGroup.appendChild(mNum);
+          }
+        });
+
+        // Ключ (скрипковий або басовий)
+        if (track.clef === 'bass') {
+          drawBassClefSvg(rowGroup, 42, line0Y, stepY, '#0f172a');
+        } else {
+          drawTrebleClefSvg(rowGroup, 44, line0Y, stepY, '#0f172a');
+        }
+
+        // Розмір 4/4
+        const sigTop = svgEl('text', {
+          x: 74, y: line4Y + 19, fill: '#334155',
+          'font-size': 19, 'font-weight': 700, 'font-family': 'Georgia, serif'
+        });
+        sigTop.textContent = '4';
+        rowGroup.appendChild(sigTop);
+
+        const sigBot = svgEl('text', {
+          x: 74, y: line0Y - 3, fill: '#334155',
+          'font-size': 19, 'font-weight': 700, 'font-family': 'Georgia, serif'
+        });
+        sigBot.textContent = '4';
+        rowGroup.appendChild(sigBot);
+
+        // Ноти треку
+        const tl = buildTrackTimeline(track.notes);
+        const playingIdx = state.playingNotesByTrack[track.id];
+
+        tl.events.forEach(ev => {
+          const n = ev.note;
+          const x = xMap.getX(ev.startBeat) + 18;
+          const isSel = isActive && ev.index === state.selectedIndex;
+          const isPlay = ev.index === playingIdx;
+          const noteColor = isPlay ? '#d97706' : (isSel ? '#2563eb' : (isActive ? '#0f172a' : track.color));
+
+          if (n.pitch === 'p') {
+            if (isSel || isPlay) {
+              rowGroup.appendChild(svgEl('rect', {
+                x: x - 14, y: line4Y - 6, width: 28, height: 8 * stepY + 12,
+                rx: 6, fill: isPlay ? 'rgba(245,158,11,0.22)' : 'rgba(37,99,235,0.16)',
+                stroke: isPlay ? '#d97706' : '#2563eb', 'stroke-width': 1.3
+              }));
+            }
+            drawRestSvg(rowGroup, x, line0Y, stepY, n.duration, n.dotted, noteColor);
+          } else {
+            const offset = getStaffOffset(n.pitch, n.octave, track.clef);
+            const ny = line0Y - offset * stepY;
+            if (isSel || isPlay) {
+              rowGroup.appendChild(svgEl('circle', {
+                cx: x, cy: ny, r: 12,
+                fill: isPlay ? 'rgba(245,158,11,0.28)' : 'rgba(37,99,235,0.18)',
+                stroke: isPlay ? '#d97706' : '#2563eb', 'stroke-width': 1.5
+              }));
+            }
+            drawNoteSvg(rowGroup, x, ny, offset, line0Y, stepY, n, noteColor, false);
           }
 
-          const dur = match[1] ? parseInt(match[1], 10) : defDur;
-          let pitch = match[2];
-          const dotBefore = Boolean(match[3]);
-          const oct = match[4] ? parseInt(match[4], 10) : defOct;
-          const dotAfter = Boolean(match[5]);
+          if (state.showStaffLabels) {
+            const lbl = svgEl('text', {
+              x: x, y: rowTop + layout.height - 8,
+              'text-anchor': 'middle',
+              fill: isSel ? '#1d4ed8' : '#64748b',
+              'font-size': 10,
+              'font-weight': isSel ? 700 : 500,
+              'font-family': 'system-ui, sans-serif'
+            });
+            const def = NOTE_MAP[n.pitch];
+            lbl.textContent = n.pitch === 'p' ? 'П' : `${def ? def.ua : n.pitch}${n.octave}`;
+            rowGroup.appendChild(lbl);
+          }
 
-          // Нормалізація (наприклад, e# -> f, b# -> c, p# -> p)
-          if (pitch === 'p#') pitch = 'p';
-          if (pitch === 'e#') pitch = 'f';
-          if (pitch === 'b#') pitch = 'c';
-
-          parsedNotes.push({
-            pitch: pitch,
-            octave: pitch === 'p' ? defOct : oct,
-            duration: dur,
-            dotted: dotBefore || dotAfter
+          // Прозора зона кліку по ноті
+          const hit = svgEl('rect', {
+            class: 'staff-note-hit',
+            x: x - 16, y: rowTop + 4, width: 32, height: layout.height - 8,
+            fill: 'transparent',
+            'data-track-id': track.id,
+            'data-note-index': ev.index
           });
-        }
-      }
+          rowGroup.appendChild(hit);
+        });
 
-      return { name, defDur, defOct, bpm, notes: parsedNotes };
-    }
-
-    function loadRtttlIntoState(rtttlStr, showFeedback = true) {
-      try {
-        stopPlayback();
-        const data = parseRtttl(rtttlStr);
-        state.name = data.name;
-        state.defaultDuration = data.defDur;
-        state.defaultOctave = data.defOct;
-        state.bpm = data.bpm;
-        state.notes = data.notes;
-        state.selectedIndex = -1;
-
-        // Якщо в мелодії є ноти 7-ї октави, автоматично відкриваємо її
-        if (state.notes.some(n => n.pitch !== 'p' && n.octave === 7) && !state.showOctave7) {
-          state.showOctave7 = true;
-          els.btnToggleOct7.textContent = 'Сховати 7-му октаву';
-          renderPiano();
+        // Примарна нота при наведенні на активний стан
+        if (isActive && state.staffHover) {
+          const h = state.staffHover;
+          const hy = line0Y - h.offset * stepY;
+          const ghostNote = {
+            pitch: h.pitch,
+            octave: h.octave,
+            duration: state.currentDuration,
+            dotted: state.currentDotted
+          };
+          drawNoteSvg(rowGroup, insertX, hy, h.offset, line0Y, stepY, ghostNote, track.color, true);
         }
 
-        // Оновлюємо поля форми
-        els.melodyName.value = state.name;
-        els.bpmRange.value = state.bpm;
-        els.bpmNumber.value = state.bpm;
-        els.defaultDuration.value = String(state.defaultDuration);
-        els.defaultOctave.value = String(state.defaultOctave);
-
-        updateUI();
-        if (showFeedback) {
-          showStatus(`Успішно завантажено мелодію (${state.notes.length} нот).`, 'success');
+        // Зона взаємодії для рядка (клік для вибору треку або додавання ноти)
+        if (!isActive) {
+          const switchZone = svgEl('rect', {
+            x: 0, y: rowTop, width: contentWidth, height: layout.height,
+            fill: 'transparent', style: 'cursor: pointer'
+          });
+          switchZone.addEventListener('click', () => setActiveTrack(track.id));
+          rowGroup.appendChild(switchZone);
+        } else {
+          // Інтерактив активної партії
+          rowGroup.dataset.activeLine0Y = String(line0Y);
+          rowGroup.dataset.activeTop = String(rowTop);
+          rowGroup.dataset.activeBottom = String(rowTop + layout.height);
         }
-      } catch (err) {
-        showStatus(err.message, 'error');
+
+        svg.appendChild(rowGroup);
+      });
+
+      // Плейхед під час відтворення
+      if (state.isPlaying && state.playheadBeat !== null) {
+        const px = xMap.getX(state.playheadBeat) + 18;
+        svg.appendChild(svgEl('line', {
+          x1: px, y1: 6, x2: px, y2: totalHeight - 6,
+          stroke: '#dc2626', 'stroke-width': 2, 'stroke-dasharray': '4 3'
+        }));
       }
-    }
 
-    /* ==========================================================================
-       8. ВІДТВОРЕННЯ МЕЛОДІЇ (ГРАТИ / СТОП)
-       ========================================================================== */
-    function startPlayback() {
-      if (state.notes.length === 0) {
-        showStatus('Додайте хоча б одну ноту для відтворення.', 'error');
-        return;
+      // Обробка наведення та кліку по SVG
+      const activeLayoutIdx = rowLayouts.findIndex(r => r.track.id === activeTrack.id);
+      const activeTop = rowLayouts.slice(0, activeLayoutIdx).reduce((s, r) => s + r.height, 0);
+      const activeBottom = activeTop + rowLayouts[activeLayoutIdx].height;
+      const activeLine0Y = activeTop + rowLayouts[activeLayoutIdx].topPad + 8 * stepY;
+
+      function clientToSvgPoint(e) {
+        const rect = svg.getBoundingClientRect();
+        const scaleX = rect.width ? contentWidth / rect.width : 1;
+        const scaleY = rect.height ? totalHeight / rect.height : 1;
+        return {
+          x: (e.clientX - rect.left) * scaleX,
+          y: (e.clientY - rect.top) * scaleY
+        };
       }
-      stopPlayback();
-      getAudioContext();
-      state.isPlaying = true;
-      els.btnPlay.disabled = true;
-      els.btnStop.disabled = false;
 
-      let currentIdx = (state.selectedIndex >= 0 && state.selectedIndex < state.notes.length)
-        ? state.selectedIndex
-        : 0;
-
-      function playNext() {
-        if (!state.isPlaying || currentIdx >= state.notes.length) {
-          stopPlayback();
+      svg.addEventListener('pointermove', (e) => {
+        const hitEl = e.target.closest('[data-note-index]');
+        if (hitEl) {
+          if (state.staffHover) {
+            state.staffHover = null;
+            renderStaff();
+          }
+          const idx = parseInt(hitEl.getAttribute('data-note-index'), 10);
+          const tId = hitEl.getAttribute('data-track-id');
+          const tr = state.tracks.find(t => t.id === tId);
+          const n = tr && tr.notes[idx];
+          if (n) {
+            const def = NOTE_MAP[n.pitch];
+            const title = n.pitch === 'p' ? 'Пауза' : `${def.ua}${n.octave} (${def.lat}${n.octave})`;
+            els.staffHoverHint.textContent = `Нота №${idx + 1} (${tr.name}): ${title}, тривалість ${DURATION_LABELS[n.duration] || n.duration}${n.dotted ? '.' : ''} — клікніть, щоб вибрати.`;
+          }
           return;
         }
 
-        const n = state.notes[currentIdx];
-        const durMs = getNoteDurationMs(n.duration, n.dotted);
-
-        state.playingIndex = currentIdx;
-        highlightPlaying(currentIdx, n);
-
-        if (n.pitch !== 'p') {
-          playTone(n.pitch, n.octave, (durMs * 0.92) / 1000);
+        const pt = clientToSvgPoint(e);
+        if (pt.y < activeTop || pt.y > activeBottom || pt.x < startX - 10) {
+          if (state.staffHover) {
+            state.staffHover = null;
+            renderStaff();
+          }
+          return;
         }
 
-        currentIdx++;
-        state.playTimer = setTimeout(playNext, durMs);
-      }
+        const rawOff = Math.round((activeLine0Y - pt.y) / stepY);
+        const pitched = offsetToPitch(rawOff, activeTrack.clef, state.currentSharp);
+        const clampedOff = getStaffOffset(pitched.pitch, pitched.octave, activeTrack.clef);
 
-      playNext();
-    }
-
-    function stopPlayback() {
-      state.isPlaying = false;
-      if (state.playTimer) {
-        clearTimeout(state.playTimer);
-        state.playTimer = null;
-      }
-      state.playingIndex = -1;
-      els.btnPlay.disabled = false;
-      els.btnStop.disabled = true;
-      clearPlayingHighlights();
-    }
-
-    function highlightPlaying(idx, noteObj) {
-      clearPlayingHighlights();
-      const chips = els.noteStrip.querySelectorAll('.note-chip');
-      if (chips[idx]) {
-        chips[idx].classList.add('playing');
-      }
-      if (noteObj && noteObj.pitch !== 'p') {
-        const keyEl = els.pianoKeyboard.querySelector(
-          `[data-pitch="${noteObj.pitch}"][data-octave="${noteObj.octave}"]`
-        );
-        if (keyEl) keyEl.classList.add('playing');
-      }
-    }
-
-    function clearPlayingHighlights() {
-      els.noteStrip.querySelectorAll('.note-chip.playing').forEach(el => el.classList.remove('playing'));
-      els.pianoKeyboard.querySelectorAll('.playing').forEach(el => el.classList.remove('playing'));
-    }
-
-    /* ==========================================================================
-       9. ПОВІДОМЛЕННЯ ТА ЗАГАЛЬНЕ ОНОВЛЕННЯ ІНТЕРФЕЙСУ
-       ========================================================================== */
-    let statusTimer = null;
-    function showStatus(text, type = 'success') {
-      els.statusMsg.textContent = text;
-      els.statusMsg.className = `status-msg show ${type}`;
-      if (statusTimer) clearTimeout(statusTimer);
-      statusTimer = setTimeout(() => {
-        els.statusMsg.classList.remove('show');
-      }, 3500);
-    }
-
-    function updateUI() {
-      updateToolbarButtons();
-      renderNoteStrip();
-      els.rtttlOutput.value = generateRtttl();
-    }
-
-    /* ==========================================================================
-       10. ОБРОБНИКИ ПОДІЙ
-       ========================================================================== */
-
-    // Назва мелодії
-    els.melodyName.addEventListener('input', (e) => {
-      state.name = e.target.value;
-      els.rtttlOutput.value = generateRtttl();
-    });
-
-    // Темп BPM
-    function setBpm(val) {
-      const clamped = Math.min(300, Math.max(40, parseInt(val, 10) || 120));
-      state.bpm = clamped;
-      els.bpmRange.value = clamped;
-      els.bpmNumber.value = clamped;
-      els.rtttlOutput.value = generateRtttl();
-    }
-    els.bpmRange.addEventListener('input', e => setBpm(e.target.value));
-    els.bpmNumber.addEventListener('change', e => setBpm(e.target.value));
-
-    // Тривалість та октава за замовчуванням
-    els.defaultDuration.addEventListener('change', e => {
-      state.defaultDuration = parseInt(e.target.value, 10);
-      els.rtttlOutput.value = generateRtttl();
-    });
-    els.defaultOctave.addEventListener('change', e => {
-      state.defaultOctave = parseInt(e.target.value, 10);
-      els.rtttlOutput.value = generateRtttl();
-    });
-
-    // Готові приклади
-    els.presetSelect.addEventListener('change', e => {
-      const key = e.target.value;
-      if (key && PRESETS[key]) {
-        loadRtttlIntoState(PRESETS[key], true);
-      }
-    });
-
-    // Кнопки тривалості ноти
-    els.durationButtons.addEventListener('click', e => {
-      const btn = e.target.closest('button[data-dur]');
-      if (!btn) return;
-      state.currentDuration = parseInt(btn.dataset.dur, 10);
-      if (state.selectedIndex >= 0 && state.notes[state.selectedIndex]) {
-        state.notes[state.selectedIndex].duration = state.currentDuration;
-      }
-      updateUI();
-    });
-
-    // Кнопка крапки
-    els.btnDotted.addEventListener('click', () => {
-      state.currentDotted = !state.currentDotted;
-      if (state.selectedIndex >= 0 && state.notes[state.selectedIndex]) {
-        state.notes[state.selectedIndex].dotted = state.currentDotted;
-      }
-      updateUI();
-    });
-
-    // Додати паузу
-    els.btnAddPause.addEventListener('click', () => {
-      addNoteToSequence({
-        pitch: 'p',
-        octave: state.defaultOctave,
-        duration: state.currentDuration,
-        dotted: state.currentDotted
+        if (!state.staffHover || state.staffHover.offset !== clampedOff || state.staffHover.pitch !== pitched.pitch) {
+          state.staffHover = { offset: clampedOff, pitch: pitched.pitch, octave: pitched.octave };
+          const def = NOTE_MAP[pitched.pitch];
+          const durText = DURATION_LABELS[state.currentDuration] || state.currentDuration;
+          els.staffHoverHint.textContent = `Поставити в «${activeTrack.name}»: ${def.ua}${pitched.octave} (${def.lat}${pitched.octave}) · ${durText}${state.currentDotted ? '.' : ''}`;
+          renderStaff();
+        }
       });
-    });
 
-    // Режим запису / репетиції
-    els.btnModeRecord.addEventListener('click', () => {
-      state.mode = 'record';
-      updateToolbarButtons();
-    });
-    els.btnModePractice.addEventListener('click', () => {
-      state.mode = 'practice';
-      updateToolbarButtons();
-    });
-
-    // Відтворення
-    els.btnPlay.addEventListener('click', startPlayback);
-    els.btnStop.addEventListener('click', stopPlayback);
-
-    // Тембр та гучність
-    els.waveSelect.addEventListener('change', e => {
-      state.waveform = e.target.value;
-    });
-    els.volumeSlider.addEventListener('input', e => {
-      const v = parseInt(e.target.value, 10);
-      state.volume = v / 100;
-      els.volumeValue.textContent = `${v}%`;
-    });
-
-    // Відображення латинських літер
-    els.chkShowLatin.addEventListener('change', e => {
-      state.showLatin = e.target.checked;
-      els.pianoKeyboard.classList.toggle('hide-latin', !state.showLatin);
-    });
-
-    // Октава для клавіатури ПК та 7-ма октава
-    els.kbOctaveSelect.addEventListener('change', e => {
-      state.kbOctave = parseInt(e.target.value, 10);
-      if (state.kbOctave === 7 && !state.showOctave7) {
-        state.showOctave7 = true;
-        els.btnToggleOct7.textContent = 'Сховати 7-му октаву';
-      }
-      renderPiano();
-    });
-
-    els.btnToggleOct7.addEventListener('click', () => {
-      state.showOctave7 = !state.showOctave7;
-      els.btnToggleOct7.textContent = state.showOctave7 ? 'Сховати 7-му октаву' : 'Показати 7-му октаву';
-      renderPiano();
-    });
-
-    // Редагування стрічки нот
-    els.btnMoveLeft.addEventListener('click', () => {
-      const i = state.selectedIndex;
-      if (i > 0) {
-        [state.notes[i - 1], state.notes[i]] = [state.notes[i], state.notes[i - 1]];
-        state.selectedIndex = i - 1;
-        updateUI();
-      }
-    });
-
-    els.btnMoveRight.addEventListener('click', () => {
-      const i = state.selectedIndex;
-      if (i >= 0 && i < state.notes.length - 1) {
-        [state.notes[i + 1], state.notes[i]] = [state.notes[i], state.notes[i + 1]];
-        state.selectedIndex = i + 1;
-        updateUI();
-      }
-    });
-
-    els.btnDeleteSelected.addEventListener('click', () => {
-      if (state.selectedIndex >= 0 && state.selectedIndex < state.notes.length) {
-        state.notes.splice(state.selectedIndex, 1);
-        if (state.selectedIndex >= state.notes.length) {
-          state.selectedIndex = state.notes.length - 1;
+      svg.addEventListener('pointerleave', () => {
+        if (state.staffHover) {
+          state.staffHover = null;
+          renderStaff();
         }
-        updateUI();
-      }
-    });
+        els.staffHoverHint.textContent = 'Наведіть на нотний стан і клікніть, щоб поставити ноту в активний трек. Клік по наявній ноті — вибрати її для редагування.';
+      });
 
-    els.btnDeselect.addEventListener('click', () => {
-      state.selectedIndex = -1;
-      updateUI();
-    });
-
-    els.btnUndo.addEventListener('click', () => {
-      if (state.notes.length > 0) {
-        state.notes.pop();
-        if (state.selectedIndex >= state.notes.length) {
-          state.selectedIndex = -1;
+      svg.addEventListener('pointerdown', (e) => {
+        const hitEl = e.target.closest('[data-note-index]');
+        if (hitEl) {
+          e.preventDefault();
+          const tId = hitEl.getAttribute('data-track-id');
+          const idx = parseInt(hitEl.getAttribute('data-note-index'), 10);
+          if (tId !== state.activeTrackId) {
+            setActiveTrack(tId);
+          }
+          selectNoteAt(idx, true);
+          return;
         }
-        updateUI();
-      }
-    });
 
-    els.btnClear.addEventListener('click', () => {
-      stopPlayback();
-      state.notes = [];
-      state.selectedIndex = -1;
-      els.presetSelect.value = '';
-      updateUI();
-    });
+        const pt = clientToSvgPoint(e);
+        if (pt.y >= activeTop && pt.y <= activeBottom && pt.x >= startX - 10) {
+          e.preventDefault();
+          const rawOff = Math.round((activeLine0Y - pt.y) / stepY);
+          const pitched = offsetToPitch(rawOff, activeTrack.clef, state.currentSharp);
+          playSinglePreviewNote(pitched.pitch, pitched.octave, state.currentDuration, state.currentDotted);
+          flashPianoKey(pitched.pitch, pitched.octave, 200);
+          if (state.mode === 'record') {
+            addNoteToSequence({
+              pitch: pitched.pitch,
+              octave: pitched.octave,
+              duration: state.currentDuration,
+              dotted: state.currentDotted
+            });
+          }
+        }
+      });
 
-    // Копіювання RTTTL (сумісне з усіма браузерами та iframe)
-    els.btnCopyRtttl.addEventListener('click', () => {
-      const text = els.rtttlOutput.value.trim();
+      els.staffContainer.innerHTML = '';
+      els.staffContainer.appendChild(svg);
+    }
+
+    /* ==========================================================================
+       8. ВИВІД ТА ІМПОРТ RTTTL
+       ========================================================================== */
+    function copyTextCompat(text, triggerEl) {
       if (!text) return;
+      if (triggerEl && typeof triggerEl.select === 'function') {
+        triggerEl.select();
+        triggerEl.setSelectionRange(0, 99999);
+      } else {
+        const tmp = document.createElement('textarea');
+        tmp.value = text;
+        tmp.style.position = 'fixed';
+        tmp.style.opacity = '0';
+        document.body.appendChild(tmp);
+        tmp.select();
+        try { document.execCommand('copy'); } catch (e) {}
+        document.body.removeChild(tmp);
+      }
 
-      els.rtttlOutput.select();
-      els.rtttlOutput.setSelectionRange(0, 99999);
       let copied = false;
       try {
         copied = document.execCommand('copy');
@@ -1677,14 +2885,569 @@
       } else {
         showStatus('Виділіть текст і натисніть Ctrl+C.', 'error');
       }
+    }
+
+    function updateRtttlOutputs() {
+      const isMulti = state.tracks.length > 1;
+      const lines = [];
+      els.rtttlTracksList.innerHTML = '';
+
+      state.tracks.forEach((track) => {
+        const rtttl = generateRtttlForTrack(track, state.bpm, state.name, isMulti);
+        lines.push(rtttl);
+
+        const item = document.createElement('div');
+        item.className = 'rtttl-track-item';
+
+        const badge = document.createElement('span');
+        badge.className = 'voice-badge';
+        badge.style.backgroundColor = track.color;
+        badge.textContent = track.name;
+        item.appendChild(badge);
+
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.readOnly = true;
+        input.className = 'rtttl-track-code';
+        input.value = rtttl;
+        input.addEventListener('click', () => input.select());
+        item.appendChild(input);
+
+        const copyBtn = document.createElement('button');
+        copyBtn.type = 'button';
+        copyBtn.className = 'btn btn-sm';
+        copyBtn.textContent = 'Копіювати';
+        copyBtn.addEventListener('click', () => copyTextCompat(rtttl, input));
+        item.appendChild(copyBtn);
+
+        els.rtttlTracksList.appendChild(item);
+      });
+
+      els.rtttlOutput.value = lines.join('\n');
+    }
+
+    function applyAutoOctaveVisibility() {
+      if (hasOctaveNotes(state.tracks, 3) && !state.showOctave3) {
+        state.showOctave3 = true;
+        els.btnToggleOct3.textContent = 'Сховати 3-тю октаву';
+        renderPiano();
+      }
+      if (hasOctaveNotes(state.tracks, 7) && !state.showOctave7) {
+        state.showOctave7 = true;
+        els.btnToggleOct7.textContent = 'Сховати 7-му октаву';
+        renderPiano();
+      }
+    }
+
+    function loadRtttlIntoState(rtttlText, showFeedback = true) {
+      try {
+        stopPlayback();
+        const parsedList = parseMultiRtttl(rtttlText);
+
+        if (parsedList.length === 1) {
+          const data = parsedList[0];
+          const track = getActiveTrack();
+          if (state.tracks.length === 1) {
+            state.name = data.name;
+          }
+          state.bpm = data.bpm;
+          track.defaultDuration = data.defDur;
+          track.defaultOctave = data.defOct;
+          track.notes = data.notes;
+          if (data.defOct <= 3 || hasOctaveNotes([track], 3)) {
+            track.clef = 'bass';
+          }
+          state.selectedIndex = -1;
+          applyAutoOctaveVisibility();
+          syncHeaderFieldsToActiveTrack();
+          updateUI();
+          if (showFeedback) {
+            showStatus(`Завантажено мелодію у трек «${track.name}» (${data.notes.length} нот).`, 'success');
+          }
+        } else {
+          // 2..4 рядки — оновлюємо весь ансамбль
+          const first = parsedList[0];
+          const baseName = first.name.split('_')[0] || first.name;
+          state.name = sanitizeRtttlName(baseName);
+          state.bpm = first.bpm;
+          state.tracks = parsedList.map((data, idx) => {
+            const tr = createTrackFromTemplate(idx, data.notes);
+            tr.defaultDuration = data.defDur;
+            tr.defaultOctave = data.defOct;
+            if (data.defOct <= 3 || hasOctaveNotes([tr], 3)) tr.clef = 'bass';
+            return tr;
+          });
+          state.activeTrackId = state.tracks[0].id;
+          state.selectedIndex = -1;
+          state.staffViewMode = 'score';
+          applyAutoOctaveVisibility();
+          syncHeaderFieldsToActiveTrack();
+          updateUI();
+          if (showFeedback) {
+            showStatus(`Успішно завантажено ${parsedList.length} треків одночасно!`, 'success');
+          }
+        }
+      } catch (err) {
+        showStatus(err.message, 'error');
+      }
+    }
+
+    function loadPresetByKey(key, showFeedback = true) {
+      const preset = PRESETS[key];
+      if (!preset) return;
+      if (typeof preset === 'string') {
+        // Одноголосний пресет: якщо активних треків було кілька, переводимо у 1 трек для чистого відтворення
+        stopPlayback();
+        const data = parseRtttl(preset);
+        state.name = data.name;
+        state.bpm = data.bpm;
+        const t = createTrackFromTemplate(0, data.notes);
+        t.defaultDuration = data.defDur;
+        t.defaultOctave = data.defOct;
+        state.tracks = [t];
+        state.activeTrackId = t.id;
+        state.selectedIndex = -1;
+        state.staffViewMode = 'active';
+        applyAutoOctaveVisibility();
+        syncHeaderFieldsToActiveTrack();
+        updateUI();
+        if (showFeedback) {
+          showStatus(`Завантажено приклад «${data.name}» (${data.notes.length} нот).`, 'success');
+        }
+      } else {
+        stopPlayback();
+        state.name = sanitizeRtttlName(preset.title);
+        state.bpm = clampBpm(preset.bpm);
+        state.tracks = preset.tracks.map((item, idx) => {
+          const data = parseRtttl(item.rtttl);
+          const tplIdx = VOICE_TEMPLATES.findIndex(v => v.id === item.templateId);
+          const tr = createTrackFromTemplate(tplIdx >= 0 ? tplIdx : idx, data.notes);
+          tr.defaultDuration = data.defDur;
+          tr.defaultOctave = data.defOct;
+          return tr;
+        });
+        state.activeTrackId = state.tracks[0].id;
+        state.selectedIndex = -1;
+        state.staffViewMode = 'score';
+        applyAutoOctaveVisibility();
+        syncHeaderFieldsToActiveTrack();
+        updateUI();
+        if (showFeedback) {
+          showStatus(`Завантажено 4-голосну партитуру (${state.tracks.length} треки).`, 'success');
+        }
+      }
+    }
+
+    /* ==========================================================================
+       9. ВІДТВОРЕННЯ (БАГАТОГОЛОСНИЙ LOOKAHEAD-ПЛАНУВАЛЬНИК)
+       ========================================================================== */
+    function startPlayback(onlyActive = false) {
+      const activeTrack = getActiveTrack();
+      const onlyId = onlyActive ? activeTrack.id : null;
+      const targetTracks = onlyId ? [activeTrack] : state.tracks;
+
+      if (!targetTracks.some(t => t.notes.length > 0)) {
+        showStatus('Додайте хоча б одну ноту для відтворення.', 'error');
+        return;
+      }
+
+      stopPlayback();
+      const ctx = getAudioContext();
+
+      // Визначаємо стартову долю: якщо виділена нота в активному треку — починаємо з неї
+      let startBeat = 0;
+      if (state.selectedIndex >= 0 && state.selectedIndex < activeTrack.notes.length) {
+        const activeTl = buildTrackTimeline(activeTrack.notes);
+        if (activeTl.events[state.selectedIndex]) {
+          startBeat = activeTl.events[state.selectedIndex].startBeat;
+        }
+      }
+
+      const schedule = buildPolyphonicSchedule(state.tracks, state.bpm, startBeat, onlyId);
+      if (schedule.events.length === 0) {
+        showStatus('Увімкнені треки порожні або заглушені (Mute).', 'error');
+        return;
+      }
+
+      state.isPlaying = true;
+      state.playingTrackOnlyId = onlyId;
+      els.btnPlayAll.disabled = true;
+      els.btnPlayActive.disabled = true;
+      els.btnStop.disabled = false;
+
+      const audioStartTime = ctx.currentTime + 0.05;
+      const secPerBeat = 60 / clampBpm(state.bpm);
+      const polyScale = 1 / Math.sqrt(Math.max(1, schedule.audibleCount));
+      let nextEventCursor = 0;
+      const lookaheadSec = 0.25;
+
+      function runScheduler() {
+        if (!state.isPlaying) return;
+        const horizon = ctx.currentTime - audioStartTime + lookaheadSec;
+        while (nextEventCursor < schedule.events.length && schedule.events[nextEventCursor].startSec <= horizon) {
+          const ev = schedule.events[nextEventCursor];
+          if (ev.note.pitch !== 'p') {
+            scheduleToneAt(
+              ev.note.pitch,
+              ev.note.octave,
+              audioStartTime + ev.startSec,
+              Math.max(0.04, ev.durSec * 0.92),
+              ev.waveform,
+              ev.volume,
+              polyScale
+            );
+          }
+          nextEventCursor++;
+        }
+      }
+
+      const trackTimelines = {};
+      targetTracks.forEach(t => { trackTimelines[t.id] = buildTrackTimeline(t.notes).events; });
+
+      function updateVisualFrame() {
+        if (!state.isPlaying) return;
+        const elapsed = ctx.currentTime - audioStartTime;
+        if (elapsed >= schedule.totalDurationSec + 0.03) {
+          stopPlayback();
+          return;
+        }
+
+        const currentBeat = startBeat + Math.max(0, elapsed) / secPerBeat;
+        state.playheadBeat = currentBeat;
+
+        const nextPlayingByTrack = {};
+        const pianoHighlights = [];
+        for (const [tId, evs] of Object.entries(trackTimelines)) {
+          const activeEv = evs.find(ev => currentBeat >= ev.startBeat && currentBeat < ev.endBeat);
+          if (activeEv) {
+            nextPlayingByTrack[tId] = activeEv.index;
+            if (activeEv.note.pitch !== 'p') {
+              pianoHighlights.push(activeEv.note);
+            }
+          }
+        }
+        state.playingNotesByTrack = nextPlayingByTrack;
+
+        // Підсвічуємо клавіші піаніно без перебудови DOM піаніно
+        els.pianoKeyboard.querySelectorAll('.playing').forEach(el => el.classList.remove('playing'));
+        pianoHighlights.forEach(n => {
+          const keyEl = els.pianoKeyboard.querySelector(`[data-pitch="${n.pitch}"][data-octave="${n.octave}"]`);
+          if (keyEl) keyEl.classList.add('playing');
+        });
+
+        // Підсвічуємо активну ноту в стрічці
+        const activeTrackPlayingIdx = nextPlayingByTrack[getActiveTrack().id];
+        const chips = els.noteStrip.querySelectorAll('.note-chip');
+        chips.forEach((chip, i) => chip.classList.toggle('playing', i === activeTrackPlayingIdx));
+
+        if (state.viewMode !== 'piano') {
+          renderStaff();
+        }
+
+        playbackTimers.rafId = requestAnimationFrame(updateVisualFrame);
+      }
+
+      runScheduler();
+      playbackTimers.schedulerId = setInterval(runScheduler, 40);
+      playbackTimers.rafId = requestAnimationFrame(updateVisualFrame);
+    }
+
+    function stopPlayback() {
+      state.isPlaying = false;
+      state.playingTrackOnlyId = null;
+      state.playingNotesByTrack = {};
+      state.playheadBeat = null;
+
+      if (playbackTimers.schedulerId) {
+        clearInterval(playbackTimers.schedulerId);
+        playbackTimers.schedulerId = null;
+      }
+      if (playbackTimers.rafId) {
+        cancelAnimationFrame(playbackTimers.rafId);
+        playbackTimers.rafId = null;
+      }
+
+      activeOscNodes.slice().forEach(({ osc, gain }) => {
+        try {
+          if (audioCtx) {
+            gain.gain.cancelScheduledValues(audioCtx.currentTime);
+            gain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+          }
+          osc.stop();
+        } catch (e) {}
+      });
+      activeOscNodes = [];
+
+      els.btnPlayAll.disabled = false;
+      els.btnPlayActive.disabled = false;
+      els.btnStop.disabled = true;
+
+      els.pianoKeyboard.querySelectorAll('.playing').forEach(el => el.classList.remove('playing'));
+      els.noteStrip.querySelectorAll('.note-chip.playing').forEach(el => el.classList.remove('playing'));
+      if (state.viewMode !== 'piano') {
+        renderStaff();
+      }
+    }
+
+    /* ==========================================================================
+       10. ПОВІДОМЛЕННЯ ТА ЗАГАЛЬНЕ ОНОВЛЕННЯ ІНТЕРФЕЙСУ
+       ========================================================================== */
+    let statusTimer = null;
+    function showStatus(text, type = 'success') {
+      els.statusMsg.textContent = text;
+      els.statusMsg.className = `status-msg show ${type}`;
+      if (statusTimer) clearTimeout(statusTimer);
+      statusTimer = setTimeout(() => {
+        els.statusMsg.classList.remove('show');
+      }, 3800);
+    }
+
+    function updateUI() {
+      updateBadges();
+      updateToolbarButtons();
+      renderTracksPanel();
+      renderNoteStrip();
+      if (state.viewMode !== 'piano') {
+        renderStaff();
+      }
+      updateRtttlOutputs();
+    }
+
+    /* ==========================================================================
+       11. ОБРОБНИКИ ПОДІЙ
+       ========================================================================== */
+    els.btnViewPiano.addEventListener('click', () => { state.viewMode = 'piano'; updateUI(); });
+    els.btnViewStaff.addEventListener('click', () => { state.viewMode = 'staff'; updateUI(); });
+    els.btnViewBoth.addEventListener('click', () => { state.viewMode = 'both'; updateUI(); });
+
+    els.melodyName.addEventListener('input', (e) => {
+      state.name = e.target.value;
+      updateRtttlOutputs();
     });
 
-    // Імпорт RTTTL
+    function setBpm(val) {
+      const clamped = clampBpm(val);
+      state.bpm = clamped;
+      els.bpmRange.value = clamped;
+      els.bpmNumber.value = clamped;
+      updateRtttlOutputs();
+    }
+    els.bpmRange.addEventListener('input', e => setBpm(e.target.value));
+    els.bpmNumber.addEventListener('change', e => setBpm(e.target.value));
+
+    els.defaultDuration.addEventListener('change', e => {
+      getActiveTrack().defaultDuration = parseInt(e.target.value, 10);
+      updateRtttlOutputs();
+    });
+    els.defaultOctave.addEventListener('change', e => {
+      getActiveTrack().defaultOctave = clampOctave(parseInt(e.target.value, 10));
+      updateRtttlOutputs();
+    });
+
+    els.presetSelect.addEventListener('change', e => {
+      const key = e.target.value;
+      if (key && PRESETS[key]) loadPresetByKey(key, true);
+    });
+
+    els.btnAddTrack.addEventListener('click', addTrack);
+
+    els.durationButtons.addEventListener('click', e => {
+      const btn = e.target.closest('button[data-dur]');
+      if (!btn) return;
+      state.currentDuration = parseInt(btn.dataset.dur, 10);
+      const track = getActiveTrack();
+      if (state.selectedIndex >= 0 && track.notes[state.selectedIndex]) {
+        track.notes[state.selectedIndex].duration = state.currentDuration;
+      }
+      updateUI();
+    });
+
+    els.btnSharp.addEventListener('click', () => {
+      state.currentSharp = !state.currentSharp;
+      const track = getActiveTrack();
+      if (state.selectedIndex >= 0 && track.notes[state.selectedIndex]) {
+        const n = track.notes[state.selectedIndex];
+        if (n.pitch !== 'p') {
+          const base = n.pitch[0];
+          if (state.currentSharp && SHARP_ALLOWED.has(base)) {
+            n.pitch = `${base}#`;
+          } else {
+            n.pitch = base;
+          }
+          playSinglePreviewNote(n.pitch, n.octave, n.duration, n.dotted);
+        }
+      }
+      updateUI();
+    });
+
+    els.btnDotted.addEventListener('click', () => {
+      state.currentDotted = !state.currentDotted;
+      const track = getActiveTrack();
+      if (state.selectedIndex >= 0 && track.notes[state.selectedIndex]) {
+        track.notes[state.selectedIndex].dotted = state.currentDotted;
+      }
+      updateUI();
+    });
+
+    els.btnAddPause.addEventListener('click', () => {
+      const track = getActiveTrack();
+      addNoteToSequence({
+        pitch: 'p',
+        octave: track.defaultOctave,
+        duration: state.currentDuration,
+        dotted: state.currentDotted
+      });
+    });
+
+    els.btnModeRecord.addEventListener('click', () => { state.mode = 'record'; updateToolbarButtons(); });
+    els.btnModePractice.addEventListener('click', () => { state.mode = 'practice'; updateToolbarButtons(); });
+
+    els.btnPlayAll.addEventListener('click', () => startPlayback(false));
+    els.btnPlayActive.addEventListener('click', () => startPlayback(true));
+    els.btnStop.addEventListener('click', stopPlayback);
+
+    els.chkShowLatin.addEventListener('change', e => {
+      state.showLatin = e.target.checked;
+      els.pianoKeyboard.classList.toggle('hide-latin', !state.showLatin);
+    });
+
+    els.kbOctaveSelect.addEventListener('change', e => {
+      state.kbOctave = clampOctave(parseInt(e.target.value, 10));
+      if (state.kbOctave === 3 && !state.showOctave3) {
+        state.showOctave3 = true;
+        els.btnToggleOct3.textContent = 'Сховати 3-тю октаву';
+      }
+      if (state.kbOctave === 7 && !state.showOctave7) {
+        state.showOctave7 = true;
+        els.btnToggleOct7.textContent = 'Сховати 7-му октаву';
+      }
+      renderPiano();
+    });
+
+    els.btnToggleOct3.addEventListener('click', () => {
+      state.showOctave3 = !state.showOctave3;
+      els.btnToggleOct3.textContent = state.showOctave3 ? 'Сховати 3-тю октаву' : 'Показати 3-тю октаву (Бас)';
+      renderPiano();
+    });
+
+    els.btnToggleOct7.addEventListener('click', () => {
+      state.showOctave7 = !state.showOctave7;
+      els.btnToggleOct7.textContent = state.showOctave7 ? 'Сховати 7-му октаву' : 'Показати 7-му октаву';
+      renderPiano();
+    });
+
+    els.btnClefTreble.addEventListener('click', () => {
+      getActiveTrack().clef = 'treble';
+      updateUI();
+    });
+    els.btnClefBass.addEventListener('click', () => {
+      getActiveTrack().clef = 'bass';
+      updateUI();
+    });
+    els.btnStaffModeActive.addEventListener('click', () => {
+      state.staffViewMode = 'active';
+      updateUI();
+    });
+    els.btnStaffModeScore.addEventListener('click', () => {
+      state.staffViewMode = 'score';
+      updateUI();
+    });
+
+    els.chkHighlightActive.addEventListener('change', e => {
+      state.highlightActiveTrack = e.target.checked;
+      renderStaff();
+    });
+    els.chkDimOthers.addEventListener('change', e => {
+      state.dimOtherTracks = e.target.checked;
+      renderStaff();
+    });
+    els.chkStaffLabels.addEventListener('change', e => {
+      state.showStaffLabels = e.target.checked;
+      renderStaff();
+    });
+
+    function shiftSelectedNotePitch(delta) {
+      const track = getActiveTrack();
+      const i = state.selectedIndex;
+      if (i < 0 || i >= track.notes.length) return;
+      const n = track.notes[i];
+      if (n.pitch === 'p') return;
+      const shifted = transposeNoteSemitones(n, delta);
+      track.notes[i] = shifted;
+      state.currentSharp = shifted.pitch.includes('#');
+      applyAutoOctaveVisibility();
+      playSinglePreviewNote(shifted.pitch, shifted.octave, shifted.duration, shifted.dotted);
+      flashPianoKey(shifted.pitch, shifted.octave, 200);
+      updateUI();
+    }
+
+    els.btnPitchUp.addEventListener('click', () => shiftSelectedNotePitch(1));
+    els.btnPitchDown.addEventListener('click', () => shiftSelectedNotePitch(-1));
+
+    els.btnMoveLeft.addEventListener('click', () => {
+      const track = getActiveTrack();
+      const i = state.selectedIndex;
+      if (i > 0) {
+        [track.notes[i - 1], track.notes[i]] = [track.notes[i], track.notes[i - 1]];
+        state.selectedIndex = i - 1;
+        updateUI();
+      }
+    });
+
+    els.btnMoveRight.addEventListener('click', () => {
+      const track = getActiveTrack();
+      const i = state.selectedIndex;
+      if (i >= 0 && i < track.notes.length - 1) {
+        [track.notes[i + 1], track.notes[i]] = [track.notes[i], track.notes[i + 1]];
+        state.selectedIndex = i + 1;
+        updateUI();
+      }
+    });
+
+    els.btnDeleteSelected.addEventListener('click', () => {
+      const track = getActiveTrack();
+      if (state.selectedIndex >= 0 && state.selectedIndex < track.notes.length) {
+        track.notes.splice(state.selectedIndex, 1);
+        if (state.selectedIndex >= track.notes.length) {
+          state.selectedIndex = track.notes.length - 1;
+        }
+        updateUI();
+      }
+    });
+
+    els.btnDeselect.addEventListener('click', () => {
+      state.selectedIndex = -1;
+      updateUI();
+    });
+
+    els.btnUndo.addEventListener('click', () => {
+      const track = getActiveTrack();
+      if (track.notes.length > 0) {
+        track.notes.pop();
+        if (state.selectedIndex >= track.notes.length) {
+          state.selectedIndex = -1;
+        }
+        updateUI();
+      }
+    });
+
+    els.btnClear.addEventListener('click', () => {
+      stopPlayback();
+      const track = getActiveTrack();
+      track.notes = [];
+      state.selectedIndex = -1;
+      els.presetSelect.value = '';
+      updateUI();
+    });
+
+    els.btnCopyAllRtttl.addEventListener('click', () => {
+      copyTextCompat(els.rtttlOutput.value.trim(), els.rtttlOutput);
+    });
+
     els.btnLoadRtttl.addEventListener('click', () => {
       loadRtttlIntoState(els.rtttlOutput.value, true);
     });
 
-    // Підтримка клавіатури ПК
     const KB_MAP = {
       'KeyA': { pitch: 'c',  octOffset: 0 },
       'KeyW': { pitch: 'c#', octOffset: 0 },
@@ -1702,7 +3465,6 @@
     };
 
     document.addEventListener('keydown', (e) => {
-      // Ігноруємо гарячі клавіші, якщо користувач друкує в текстовому полі
       const tag = e.target.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
       if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
@@ -1710,24 +3472,33 @@
       if (e.code === 'Space') {
         e.preventDefault();
         if (state.isPlaying) stopPlayback();
-        else startPlayback();
+        else startPlayback(false);
         return;
       }
 
       if (e.code === 'Backspace') {
         e.preventDefault();
-        if (state.selectedIndex >= 0) {
-          els.btnDeleteSelected.click();
-        } else {
-          els.btnUndo.click();
-        }
+        if (state.selectedIndex >= 0) els.btnDeleteSelected.click();
+        else els.btnUndo.click();
+        return;
+      }
+
+      if (e.code === 'ArrowUp' && state.selectedIndex >= 0) {
+        e.preventDefault();
+        shiftSelectedNotePitch(1);
+        return;
+      }
+
+      if (e.code === 'ArrowDown' && state.selectedIndex >= 0) {
+        e.preventDefault();
+        shiftSelectedNotePitch(-1);
         return;
       }
 
       const mapped = KB_MAP[e.code];
       if (mapped) {
         const targetOct = state.kbOctave + mapped.octOffset;
-        if (targetOct >= 4 && targetOct <= 7) {
+        if (targetOct >= MIN_OCTAVE && targetOct <= MAX_OCTAVE) {
           e.preventDefault();
           handlePianoKeyPress(mapped.pitch, targetOct, null);
         }
@@ -1735,12 +3506,11 @@
     });
 
     /* ==========================================================================
-       11. ІНІЦІАЛІЗАЦІЯ ПРИ ЗАВАНТАЖЕННІ
+       12. ІНІЦІАЛІЗАЦІЯ ПРИ ЗАВАНТАЖЕННІ
        ========================================================================== */
     renderPiano();
-    // Завантажуємо «Оду до радості» як стартовий приклад, щоб можна було одразу натиснути «Грати»
     els.presetSelect.value = 'ode';
-    loadRtttlIntoState(PRESETS.ode, false);
+    loadPresetByKey('ode', false);
   </script>
 </body>
 </html>

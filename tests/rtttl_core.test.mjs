@@ -1,0 +1,261 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import vm from 'node:vm';
+import { fileURLToPath } from 'node:url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const htmlPath = path.resolve(__dirname, '..', 'rtttl_micro_bit.html');
+const html = fs.readFileSync(htmlPath, 'utf8');
+
+const scriptMatch = html.match(/<script>([\s\S]*?)<\/script>/i);
+assert.ok(scriptMatch, 'У rtttl_micro_bit.html не знайдено <script>...</script>');
+const fullScript = scriptMatch[1];
+
+const coreMatch = fullScript.match(/\/\* === CORE_LOGIC_START === \*\/([\s\S]*?)\/\* === CORE_LOGIC_END === \*\//);
+assert.ok(coreMatch, 'У <script> не знайдено маркерів CORE_LOGIC_START / CORE_LOGIC_END');
+const coreScript = coreMatch[1];
+
+function loadCore() {
+  const sandbox = {
+    Math,
+    Set,
+    Map,
+    Array,
+    Object,
+    String,
+    Number,
+    Boolean,
+    Error,
+    parseInt,
+    parseFloat,
+    isNaN
+  };
+  vm.createContext(sandbox);
+  vm.runInContext(
+    `${coreScript}
+    this.__exports = {
+      MIN_OCTAVE, MAX_OCTAVE, MAX_TRACKS, VALID_DURATIONS,
+      NOTE_DEFS, NOTE_MAP, VOICE_TEMPLATES, PRESETS,
+      clampOctave, clampBpm, getNoteFrequency, getNoteBeats, getNoteDurationMs,
+      sanitizeRtttlName, generateRtttlForTrack, parseRtttl, parseMultiRtttl,
+      buildTrackTimeline, getAudibleTrackIds, buildPolyphonicSchedule,
+      pitchToDiatonicStep, diatonicStepToPitch, getStaffOffset, getLedgerLineOffsets,
+      getStemDirection, offsetToPitch, transposeNoteSemitones, buildBeatXMap, hasOctaveNotes
+    };`,
+    sandbox
+  );
+  return sandbox.__exports;
+}
+
+const core = loadCore();
+const plain = (v) => JSON.parse(JSON.stringify(v));
+
+test('Синтаксис усього <script> у rtttl_micro_bit.html валідний', () => {
+  assert.doesNotThrow(() => new vm.Script(fullScript));
+});
+
+test('Усі document.getElementById(...) мають відповідний id="..." у HTML', () => {
+  const htmlIds = new Set();
+  for (const m of html.matchAll(/\bid\s*=\s*["']([^"']+)["']/g)) {
+    htmlIds.add(m[1]);
+  }
+  const missing = [];
+  for (const m of fullScript.matchAll(/document\.getElementById\(\s*["']([^"']+)["']\s*\)/g)) {
+    if (!htmlIds.has(m[1])) {
+      missing.push(m[1]);
+    }
+  }
+  assert.deepEqual(missing, [], `Відсутні DOM-id у HTML: ${missing.join(', ')}`);
+});
+
+test('getNoteFrequency рахує частоти для октав 3–7 і повертає 0 для паузи', () => {
+  assert.equal(core.getNoteFrequency('p', 5), 0);
+  assert.ok(Math.abs(core.getNoteFrequency('a', 4) - 440) < 1e-6);
+  assert.ok(Math.abs(core.getNoteFrequency('c', 3) - 130.81278) < 1e-3);
+  assert.ok(Math.abs(core.getNoteFrequency('c', 7) - 2093.0045) < 1e-2);
+});
+
+test('getNoteBeats і getNoteDurationMs коректно враховують крапку та BPM', () => {
+  assert.equal(core.getNoteBeats(4, false), 1);
+  assert.equal(core.getNoteBeats(4, true), 1.5);
+  assert.equal(core.getNoteBeats(8, false), 0.5);
+  assert.equal(core.getNoteDurationMs(4, false, 120), 500);
+  assert.equal(core.getNoteDurationMs(4, true, 120), 750);
+  assert.equal(core.getNoteDurationMs(2, false, 60), 2000);
+});
+
+test('generateRtttlForTrack виводить крапку перед октавою (сумісність із pelikhan/pxt-rtttl) і підтримує 3-тю октаву', () => {
+  const track = {
+    id: 'bass_1',
+    slug: 'Bass',
+    defaultDuration: 4,
+    defaultOctave: 3,
+    notes: [
+      { pitch: 'c', octave: 5, duration: 4, dotted: true },
+      { pitch: 'c#', octave: 4, duration: 8, dotted: true },
+      { pitch: 'p', octave: 3, duration: 2, dotted: true },
+      { pitch: 'g', octave: 3, duration: 4, dotted: false }
+    ]
+  };
+  const single = core.generateRtttlForTrack(track, 120, 'TestTune', false);
+  assert.equal(single, 'TestTune:d=4,o=3,b=120:c.5,8c#.4,2p.,g');
+
+  const multi = core.generateRtttlForTrack(track, 120, 'TestTune', true);
+  assert.equal(multi, 'TestTune_Bass:d=4,o=3,b=120:c.5,8c#.4,2p.,g');
+
+  // Явна 3-тя октава при defaultOctave = 5
+  const explicitOct3 = core.generateRtttlForTrack({
+    id: 's_1',
+    slug: 'Soprano',
+    defaultDuration: 4,
+    defaultOctave: 5,
+    notes: [{ pitch: 'c#', octave: 3, duration: 8, dotted: true }]
+  }, 120, 'T', false);
+  assert.equal(explicitOct3, 'T:d=4,o=5,b=120:8c#.3');
+});
+
+test('parseRtttl приймає крапку до та після октави, 3-тю октаву і нормалізацію enharmonic', () => {
+  const parsed = core.parseRtttl('BassTest:d=4,o=3,b=100:4c.5,8c#3.,4.e#3,b#4,p#');
+  assert.equal(parsed.name, 'BassTest');
+  assert.equal(parsed.defDur, 4);
+  assert.equal(parsed.defOct, 3);
+  assert.equal(parsed.bpm, 100);
+  assert.deepEqual(plain(parsed.notes), [
+    { pitch: 'c', octave: 5, duration: 4, dotted: true },
+    { pitch: 'c#', octave: 3, duration: 8, dotted: true },
+    { pitch: 'f', octave: 3, duration: 4, dotted: true },
+    { pitch: 'c', octave: 4, duration: 4, dotted: false },
+    { pitch: 'p', octave: 3, duration: 4, dotted: false }
+  ]);
+
+  assert.throws(() => core.parseRtttl('broken_without_colons'));
+  assert.throws(() => core.parseRtttl('Bad:d=4,o=5,b=120:z5'));
+});
+
+test('Усі пресети парсяться без помилок, а 4-голосні пресети мають однакову кількість долей у всіх 4 голосах', () => {
+  for (const [key, preset] of Object.entries(core.PRESETS)) {
+    if (typeof preset === 'string') {
+      const data = core.parseRtttl(preset);
+      assert.ok(data.notes.length > 0, `Пресет ${key} не має нот`);
+    } else {
+      assert.equal(preset.tracks.length, 4, `Пресет ${key} повинен мати 4 треки`);
+      const totals = preset.tracks.map(t => {
+        const parsed = core.parseRtttl(t.rtttl);
+        return core.buildTrackTimeline(parsed.notes).totalBeats;
+      });
+      const expected = totals[0];
+      assert.ok(expected > 0, `Пресет ${key} має нульову тривалість`);
+      totals.forEach((b, idx) => {
+        assert.ok(
+          Math.abs(b - expected) < 1e-6,
+          `Пресет ${key}, трек ${idx}: очікувалось ${expected} долей, отримано ${b}`
+        );
+      });
+    }
+  }
+});
+
+test('parseMultiRtttl обробляє 1..4 рядки та відхиляє порожній ввід або >4 рядків', () => {
+  assert.throws(() => core.parseMultiRtttl('   \n  '));
+  const one = core.parseMultiRtttl('A:d=4,o=5,b=120:c,d');
+  assert.equal(one.length, 1);
+
+  const four = core.parseMultiRtttl([
+    'S:d=4,o=5,b=120:c',
+    'A:d=4,o=4,b=120:e',
+    'T:d=4,o=4,b=120:g',
+    'B:d=4,o=3,b=120:c'
+  ].join('\n'));
+  assert.equal(four.length, 4);
+
+  assert.throws(() => core.parseMultiRtttl([
+    '1:d=4,o=5,b=120:c',
+    '2:d=4,o=5,b=120:d',
+    '3:d=4,o=5,b=120:e',
+    '4:d=4,o=5,b=120:f',
+    '5:d=4,o=5,b=120:g'
+  ].join('\n')));
+});
+
+test('getAudibleTrackIds та buildPolyphonicSchedule враховують Mute, Solo і хронологію акордів', () => {
+  const tracks = [
+    { id: 't1', muted: false, solo: false, waveform: 'square', volume: 0.3, notes: [{ pitch: 'c', octave: 5, duration: 4, dotted: false }] },
+    { id: 't2', muted: true,  solo: false, waveform: 'triangle', volume: 0.3, notes: [{ pitch: 'e', octave: 4, duration: 4, dotted: false }] },
+    { id: 't3', muted: false, solo: true,  waveform: 'square', volume: 0.3, notes: [{ pitch: 'g', octave: 4, duration: 4, dotted: false }] },
+    { id: 't4', muted: true,  solo: true,  waveform: 'triangle', volume: 0.3, notes: [{ pitch: 'c', octave: 3, duration: 4, dotted: false }] }
+  ];
+
+  // Коли увімкнений Solo хоча б на одному треку, звучать лише Solo
+  assert.deepEqual(plain(core.getAudibleTrackIds(tracks)), ['t3', 't4']);
+
+  tracks[2].solo = false;
+  tracks[3].solo = false;
+  assert.deepEqual(plain(core.getAudibleTrackIds(tracks)), ['t1', 't3']);
+
+  const sched = core.buildPolyphonicSchedule(tracks, 120, 0, null);
+  assert.equal(sched.audibleCount, 2);
+  assert.equal(sched.events.length, 2);
+  assert.equal(sched.events[0].startSec, 0);
+  assert.equal(sched.events[1].startSec, 0);
+  assert.equal(sched.totalDurationSec, 0.5);
+});
+
+test('Геометрія нотного стану: скрипковий/басовий ключ, додаткові лінійки, штилі, дієзи і транспозиція', () => {
+  // Скрипковий ключ: нижня лінійка = E4 (offset 0), C4 = -2 (додаткова лінійка), B4 = 4, C5 = 5
+  assert.equal(core.getStaffOffset('e', 4, 'treble'), 0);
+  assert.equal(core.getStaffOffset('c', 4, 'treble'), -2);
+  assert.deepEqual(plain(core.getLedgerLineOffsets(-2)), [-2]);
+  assert.deepEqual(plain(core.getLedgerLineOffsets(12)), [10, 12]);
+  assert.equal(core.getStemDirection(3), 'up');
+  assert.equal(core.getStemDirection(4), 'down');
+
+  // Басовий ключ: нижня лінійка = G2, F3 = 6, C4 = 10
+  assert.equal(core.getStaffOffset('c', 3, 'bass'), 3);
+  assert.equal(core.getStaffOffset('c', 4, 'bass'), 10);
+
+  // Зворотне перетворення + безпечний дієз (не створює e# чи b#)
+  assert.deepEqual(plain(core.offsetToPitch(0, 'treble', false)), { pitch: 'e', octave: 4 });
+  assert.deepEqual(plain(core.offsetToPitch(0, 'treble', true)), { pitch: 'e', octave: 4 });
+  assert.deepEqual(plain(core.offsetToPitch(1, 'treble', true)), { pitch: 'f#', octave: 4 });
+  assert.deepEqual(plain(core.offsetToPitch(3, 'bass', true)), { pitch: 'c#', octave: 3 });
+
+  // Зсув на півтон
+  const up = core.transposeNoteSemitones({ pitch: 'e', octave: 4, duration: 4, dotted: false }, 1);
+  assert.equal(up.pitch, 'f');
+  assert.equal(up.octave, 4);
+  const down = core.transposeNoteSemitones({ pitch: 'c', octave: 4, duration: 4, dotted: false }, -1);
+  assert.equal(down.pitch, 'b');
+  assert.equal(down.octave, 3);
+});
+
+test('buildBeatXMap вирівнює спільні долі різних треків вертикально та дотримується minGap', () => {
+  const t1 = {
+    id: 'soprano',
+    notes: [
+      { pitch: 'c', octave: 5, duration: 16, dotted: false },
+      { pitch: 'd', octave: 5, duration: 16, dotted: false },
+      { pitch: 'e', octave: 5, duration: 8, dotted: false },
+      { pitch: 'f', octave: 5, duration: 2, dotted: false }
+    ]
+  };
+  const t2 = {
+    id: 'bass',
+    notes: [
+      { pitch: 'c', octave: 3, duration: 4, dotted: false },
+      { pitch: 'g', octave: 3, duration: 2, dotted: false }
+    ]
+  };
+  const map = core.buildBeatXMap([t1, t2], { startX: 100, pxPerBeat: 40, minGap: 34 });
+  // Позиція 1-ї долі (beat 1) однакова для обох треків і >= 100 + 3*34 (через 1/16, 1/16, 1/8)
+  const x0 = map.getX(0);
+  const x025 = map.getX(0.25);
+  const x05 = map.getX(0.5);
+  const x1 = map.getX(1);
+  assert.equal(x0, 100);
+  assert.ok(x025 - x0 >= 34);
+  assert.ok(x05 - x025 >= 34);
+  assert.ok(x1 - x05 >= 34);
+});
