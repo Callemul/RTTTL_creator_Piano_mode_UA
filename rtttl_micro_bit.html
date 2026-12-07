@@ -302,6 +302,18 @@
       box-shadow: 0 2px 6px rgba(124, 58, 237, 0.25);
     }
 
+    .btn-chord-active {
+      background: #0d9488;
+      color: #ffffff;
+      border-color: #0d9488;
+      box-shadow: 0 2px 6px rgba(13, 148, 136, 0.28);
+    }
+
+    .btn-chord-active:hover:not(:disabled) {
+      background: #0f766e;
+      border-color: #0f766e;
+    }
+
     .btn-sm {
       padding: 6px 10px;
       font-size: 0.82rem;
@@ -547,6 +559,7 @@
       border-radius: 0 0 7px 7px;
       margin-right: 1px;
       cursor: pointer;
+      touch-action: none;
       display: flex;
       flex-direction: column;
       justify-content: flex-end;
@@ -575,6 +588,17 @@
     .key-white.selected-key {
       border: 2px solid #2563eb;
       background: linear-gradient(to bottom, #eff6ff 0%, #bfdbfe 100%);
+    }
+
+    .key-white.chord-staged {
+      border: 2px solid #0f766e;
+      background: linear-gradient(to bottom, #ccfbf1 0%, #5eead4 100%);
+    }
+
+    .key-white.chord-staged .note-ua,
+    .key-white.chord-staged .note-lat {
+      color: #134e4a;
+      font-weight: 800;
     }
 
     .key-white.playing .note-ua,
@@ -606,6 +630,7 @@
       border-radius: 0 0 6px 6px;
       color: #ffffff;
       cursor: pointer;
+      touch-action: none;
       display: flex;
       flex-direction: column;
       justify-content: flex-end;
@@ -633,6 +658,17 @@
     .key-black.selected-key {
       border: 2px solid #60a5fa;
       background: linear-gradient(to bottom, #1d4ed8 0%, #1e40af 100%);
+    }
+
+    .key-black.chord-staged {
+      border: 2px solid #5eead4;
+      background: linear-gradient(to bottom, #0d9488 0%, #0f766e 100%);
+    }
+
+    .key-black.chord-staged .note-ua,
+    .key-black.chord-staged .note-lat {
+      color: #ffffff;
+      font-weight: 800;
     }
 
     .key-black.playing .note-ua,
@@ -693,6 +729,114 @@
       top: 4px;
       color: #e2e8f0;
       background: rgba(255, 255, 255, 0.14);
+    }
+
+    .kb-hint.kb-hint-left {
+      background: #f3e8ff;
+      color: #6b21a8;
+    }
+
+    .key-black .kb-hint.kb-hint-left {
+      background: rgba(168, 85, 247, 0.38);
+      color: #f5d0fe;
+    }
+
+    .kb-hint.kb-hint-right {
+      background: #e0f2fe;
+      color: #0369a1;
+    }
+
+    .key-black .kb-hint.kb-hint-right {
+      background: rgba(14, 165, 233, 0.38);
+      color: #e0f2fe;
+    }
+
+    .piano-kb-legend {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      padding: 7px 11px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hand-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.78rem;
+    }
+
+    .hand-pill.left {
+      background: #f3e8ff;
+      color: #6b21a8;
+    }
+
+    .hand-pill.right {
+      background: #e0f2fe;
+      color: #0369a1;
+    }
+
+    .chord-builder-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+      padding: 10px 12px;
+      background: #f0fdfa;
+      border: 1.5px solid #5eead4;
+      border-radius: var(--radius-sm);
+    }
+
+    .chord-builder-info {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.86rem;
+      color: #115e59;
+    }
+
+    .chord-staged-list {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .chord-staged-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #0d9488;
+      color: #ffffff;
+      font-size: 0.8rem;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+    }
+
+    .chord-staged-chip:hover {
+      background: #0f766e;
+    }
+
+    .chord-builder-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
     }
 
     /* ==========================================================================
@@ -1214,6 +1358,12 @@
           <button type="button" class="btn btn-sm btn-active" id="btnModeRecord">Запис нот</button>
           <button type="button" class="btn btn-sm" id="btnModePractice">Тільки прослуховування</button>
         </div>
+
+        <div class="divider"></div>
+
+        <button type="button" class="btn btn-sm" id="btnChordMode" title="Зібрати акорд мишкою (до 4 нот) і додати одним кроком. Або утримуйте Shift + клік">
+          🎹 Акорд (до 4 нот)
+        </button>
       </div>
 
       <div class="audio-controls">
@@ -1238,17 +1388,38 @@
         </div>
         <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px;">
           <label style="font-size: 0.84rem; font-weight: 600; color: var(--text-muted);">
-            Клавіатура ПК (октава):
+            Розкладка:
+            <select id="kbLayoutSelect" style="padding: 4px 8px; margin-left: 4px;">
+              <option value="two_hands" selected>2 руки (Z–M + Q–I)</option>
+              <option value="single">1 рука (A–K)</option>
+            </select>
+          </label>
+          <label style="font-size: 0.84rem; font-weight: 600; color: var(--text-muted);">
+            Базова октава (ПК):
             <select id="kbOctaveSelect" style="padding: 4px 8px; margin-left: 4px;">
               <option value="3">3-тя (Бас)</option>
-              <option value="4">4-та</option>
-              <option value="5" selected>5-та</option>
+              <option value="4" selected>4-та</option>
+              <option value="5">5-та</option>
               <option value="6">6-та</option>
               <option value="7">7-ма</option>
             </select>
           </label>
           <button type="button" class="btn btn-sm" id="btnToggleOct3">Показати 3-тю октаву (Бас)</button>
           <button type="button" class="btn btn-sm" id="btnToggleOct7">Показати 7-му октаву</button>
+        </div>
+      </div>
+
+      <div class="piano-kb-legend" id="pianoKbLegend"></div>
+
+      <div class="chord-builder-bar hidden" id="chordBuilderBar">
+        <div class="chord-builder-info">
+          <strong id="chordBuilderTitle">Режим акорду (0/4):</strong>
+          <div class="chord-staged-list" id="chordStagedList"></div>
+        </div>
+        <div class="chord-builder-actions">
+          <button type="button" class="btn btn-sm" id="btnPreviewChord" disabled>▶ Прослухати</button>
+          <button type="button" class="btn btn-success btn-sm" id="btnCommitChord" disabled>✓ Додати акорд (Enter)</button>
+          <button type="button" class="btn btn-sm" id="btnClearChord" disabled>Очистити (Esc)</button>
         </div>
       </div>
 
@@ -1358,11 +1529,12 @@
           </ul>
         </div>
         <div class="help-box">
-          <h3>Гарячі клавіші</h3>
+          <h3>Гарячі клавіші та гра двома руками</h3>
           <ul>
-            <li>Білі клавіші (До–Сі): <span class="code-inline">A</span> <span class="code-inline">S</span> <span class="code-inline">D</span> <span class="code-inline">F</span> <span class="code-inline">G</span> <span class="code-inline">H</span> <span class="code-inline">J</span> (і <span class="code-inline">K</span> — До наступної октави).</li>
-            <li>Чорні клавіші (дієзи): <span class="code-inline">W</span> (До#), <span class="code-inline">E</span> (Ре#), <span class="code-inline">T</span> (Фа#), <span class="code-inline">Y</span> (Соль#), <span class="code-inline">U</span> (Ля#).</li>
-            <li><span class="code-inline">↑</span> / <span class="code-inline">↓</span> — зсув вибраної ноти на півтон; <span class="code-inline">Backspace</span> — видалити; <span class="code-inline">Пробіл</span> — грати / стоп.</li>
+            <li><strong>2 руки (2 октави):</strong> ліва рука — білі <span class="code-inline">Z X C V B N M</span> (чорні <span class="code-inline">S D G H J</span>); права рука — білі <span class="code-inline">Q W E R T Y U</span> + <span class="code-inline">I O P</span> (чорні <span class="code-inline">2 3 5 6 7</span> + <span class="code-inline">9 0</span>).</li>
+            <li><strong>Акорди одночасно:</strong> натисніть 2–4 клавіші разом (наприклад, «через одну клавішу» <span class="code-inline">Z+C+B</span> чи <span class="code-inline">Q+E+T</span>) або торкніться клавіш двома руками на сенсорному екрані — ноти автоматично розкладуться по треках.</li>
+            <li><strong>Мишкою акорди:</strong> кнопка <strong>«🎹 Акорд (до 4 нот)»</strong> або <span class="code-inline">Shift</span> + клік (<span class="code-inline">Enter</span> — додати, <span class="code-inline">Esc</span> — очистити). Класичну розкладку <span class="code-inline">A–K</span> можна увімкнути в полі «Розкладка».</li>
+            <li><span class="code-inline">↑</span> / <span class="code-inline">↓</span> — зсув вибраної ноти на півтон; <span class="code-inline">Backspace</span> — видалити / крок назад; <span class="code-inline">Пробіл</span> — грати / стоп.</li>
           </ul>
         </div>
       </div>
@@ -1805,6 +1977,252 @@
       );
     }
 
+    function getNoteMidi(pitch, octave) {
+      if (pitch === 'p' || !NOTE_MAP[pitch]) return -1;
+      return (octave + 1) * 12 + NOTE_MAP[pitch].semi;
+    }
+
+    const KB_LAYOUT_SINGLE = {
+      'KeyA': { pitch: 'c',  octOffset: 0, label: 'A', hand: 'right' },
+      'KeyW': { pitch: 'c#', octOffset: 0, label: 'W', hand: 'right' },
+      'KeyS': { pitch: 'd',  octOffset: 0, label: 'S', hand: 'right' },
+      'KeyE': { pitch: 'd#', octOffset: 0, label: 'E', hand: 'right' },
+      'KeyD': { pitch: 'e',  octOffset: 0, label: 'D', hand: 'right' },
+      'KeyF': { pitch: 'f',  octOffset: 0, label: 'F', hand: 'right' },
+      'KeyT': { pitch: 'f#', octOffset: 0, label: 'T', hand: 'right' },
+      'KeyG': { pitch: 'g',  octOffset: 0, label: 'G', hand: 'right' },
+      'KeyY': { pitch: 'g#', octOffset: 0, label: 'Y', hand: 'right' },
+      'KeyH': { pitch: 'a',  octOffset: 0, label: 'H', hand: 'right' },
+      'KeyU': { pitch: 'a#', octOffset: 0, label: 'U', hand: 'right' },
+      'KeyJ': { pitch: 'b',  octOffset: 0, label: 'J', hand: 'right' },
+      'KeyK': { pitch: 'c',  octOffset: 1, label: 'K', hand: 'right' }
+    };
+
+    const KB_LAYOUT_TWO_HANDS = {
+      // Ліва рука (базова октава)
+      'KeyZ':   { pitch: 'c',  octOffset: 0, label: 'Z', hand: 'left' },
+      'KeyS':   { pitch: 'c#', octOffset: 0, label: 'S', hand: 'left' },
+      'KeyX':   { pitch: 'd',  octOffset: 0, label: 'X', hand: 'left' },
+      'KeyD':   { pitch: 'd#', octOffset: 0, label: 'D', hand: 'left' },
+      'KeyC':   { pitch: 'e',  octOffset: 0, label: 'C', hand: 'left' },
+      'KeyV':   { pitch: 'f',  octOffset: 0, label: 'V', hand: 'left' },
+      'KeyG':   { pitch: 'f#', octOffset: 0, label: 'G', hand: 'left' },
+      'KeyB':   { pitch: 'g',  octOffset: 0, label: 'B', hand: 'left' },
+      'KeyH':   { pitch: 'g#', octOffset: 0, label: 'H', hand: 'left' },
+      'KeyN':   { pitch: 'a',  octOffset: 0, label: 'N', hand: 'left' },
+      'KeyJ':   { pitch: 'a#', octOffset: 0, label: 'J', hand: 'left' },
+      'KeyM':   { pitch: 'b',  octOffset: 0, label: 'M', hand: 'left' },
+      // Права рука (октава +1 та продовження +2)
+      'KeyQ':   { pitch: 'c',  octOffset: 1, label: 'Q', hand: 'right' },
+      'Digit2': { pitch: 'c#', octOffset: 1, label: '2', hand: 'right' },
+      'KeyW':   { pitch: 'd',  octOffset: 1, label: 'W', hand: 'right' },
+      'Digit3': { pitch: 'd#', octOffset: 1, label: '3', hand: 'right' },
+      'KeyE':   { pitch: 'e',  octOffset: 1, label: 'E', hand: 'right' },
+      'KeyR':   { pitch: 'f',  octOffset: 1, label: 'R', hand: 'right' },
+      'Digit5': { pitch: 'f#', octOffset: 1, label: '5', hand: 'right' },
+      'KeyT':   { pitch: 'g',  octOffset: 1, label: 'T', hand: 'right' },
+      'Digit6': { pitch: 'g#', octOffset: 1, label: '6', hand: 'right' },
+      'KeyY':   { pitch: 'a',  octOffset: 1, label: 'Y', hand: 'right' },
+      'Digit7': { pitch: 'a#', octOffset: 1, label: '7', hand: 'right' },
+      'KeyU':   { pitch: 'b',  octOffset: 1, label: 'U', hand: 'right' },
+      'KeyI':   { pitch: 'c',  octOffset: 2, label: 'I', hand: 'right' },
+      'Digit9': { pitch: 'c#', octOffset: 2, label: '9', hand: 'right' },
+      'KeyO':   { pitch: 'd',  octOffset: 2, label: 'O', hand: 'right' },
+      'Digit0': { pitch: 'd#', octOffset: 2, label: '0', hand: 'right' },
+      'KeyP':   { pitch: 'e',  octOffset: 2, label: 'P', hand: 'right' }
+    };
+
+    function getKeyboardLayoutMap(layoutMode) {
+      return layoutMode === 'single' ? KB_LAYOUT_SINGLE : KB_LAYOUT_TWO_HANDS;
+    }
+
+    function resolveKeyboardNote(code, layoutMode, baseOctave) {
+      const map = getKeyboardLayoutMap(layoutMode);
+      const entry = map[code];
+      if (!entry) return null;
+      const octave = Number(baseOctave) + entry.octOffset;
+      if (octave < MIN_OCTAVE || octave > MAX_OCTAVE) return null;
+      return {
+        pitch: entry.pitch,
+        octave: octave,
+        label: entry.label,
+        hand: entry.hand
+      };
+    }
+
+    function buildPianoKeyHints(layoutMode, baseOctave) {
+      const map = getKeyboardLayoutMap(layoutMode);
+      const hints = {};
+      Object.values(map).forEach(entry => {
+        const octave = Number(baseOctave) + entry.octOffset;
+        if (octave < MIN_OCTAVE || octave > MAX_OCTAVE) return;
+        const key = `${entry.pitch}:${octave}`;
+        if (!hints[key]) {
+          hints[key] = { label: entry.label, hand: entry.hand };
+        }
+      });
+      return hints;
+    }
+
+    const REST_DECOMP_UNITS = [
+      { u: 64, d: 1,  dot: false },
+      { u: 48, d: 2,  dot: true },
+      { u: 32, d: 2,  dot: false },
+      { u: 24, d: 4,  dot: true },
+      { u: 16, d: 4,  dot: false },
+      { u: 12, d: 8,  dot: true },
+      { u: 8,  d: 8,  dot: false },
+      { u: 6,  d: 16, dot: true },
+      { u: 4,  d: 16, dot: false },
+      { u: 2,  d: 32, dot: false }
+    ];
+
+    function decomposeBeatsToRests(gapBeats, defaultOctave = 5) {
+      let units = Math.round((gapBeats || 0) * 16);
+      if (units < 2) return [];
+      const oct = clampOctave(defaultOctave || 5);
+      let oddRest = null;
+      if (units % 2 === 1) {
+        oddRest = { pitch: 'p', octave: oct, duration: 32, dotted: true };
+        units -= 3;
+      }
+      const rests = [];
+      for (let i = 0; i < REST_DECOMP_UNITS.length && units >= 2; i++) {
+        const item = REST_DECOMP_UNITS[i];
+        while (units >= item.u) {
+          rests.push({ pitch: 'p', octave: oct, duration: item.d, dotted: item.dot });
+          units -= item.u;
+        }
+      }
+      if (oddRest) rests.push(oddRest);
+      return rests;
+    }
+
+    function normalizeChordNotes(rawNotes, maxVoices = MAX_TRACKS) {
+      const seen = new Set();
+      const valid = [];
+      (rawNotes || []).forEach(n => {
+        if (!n || n.pitch === 'p' || !NOTE_MAP[n.pitch]) return;
+        const oct = clampOctave(Number(n.octave) || 5);
+        const key = `${n.pitch}:${oct}`;
+        if (seen.has(key)) return;
+        seen.add(key);
+        valid.push({ pitch: n.pitch, octave: oct });
+      });
+
+      valid.sort((a, b) => getNoteMidi(b.pitch, b.octave) - getNoteMidi(a.pitch, a.octave));
+
+      let truncatedCount = 0;
+      let notes = valid;
+      if (valid.length > maxVoices) {
+        truncatedCount = valid.length - maxVoices;
+        notes = maxVoices > 1
+          ? [...valid.slice(0, maxVoices - 1), valid[valid.length - 1]]
+          : valid.slice(0, 1);
+      }
+      return { notes: notes, truncatedCount: truncatedCount };
+    }
+
+    function assignChordToTrackIndices(tracks, chordNotes, activeTrackIndex = 0) {
+      const len = (tracks || []).length;
+      const assignments = new Array(len).fill(null);
+      const k = (chordNotes || []).length;
+      if (len === 0 || k === 0) return assignments;
+
+      if (k === 1) {
+        const idx = Math.min(len - 1, Math.max(0, activeTrackIndex));
+        assignments[idx] = chordNotes[0];
+        return assignments;
+      }
+
+      if (k >= len) {
+        for (let i = 0; i < len; i++) {
+          assignments[i] = chordNotes[i];
+        }
+        return assignments;
+      }
+
+      const lastTrack = tracks[len - 1];
+      if (lastTrack && lastTrack.clef === 'bass' && chordNotes[k - 1].octave <= 3) {
+        assignments[len - 1] = chordNotes[k - 1];
+        for (let i = 0; i < k - 1; i++) {
+          assignments[i] = chordNotes[i];
+        }
+        return assignments;
+      }
+
+      for (let i = 0; i < k; i++) {
+        assignments[i] = chordNotes[i];
+      }
+      return assignments;
+    }
+
+    function planChordStep(tracks, rawChordNotes, duration, dotted, opts = {}) {
+      const maxVoices = opts.maxVoices || MAX_TRACKS;
+      const norm = normalizeChordNotes(rawChordNotes, maxVoices);
+      if (norm.notes.length === 0) return null;
+
+      const existing = tracks || [];
+      const neededCount = Math.min(maxVoices, Math.max(existing.length, norm.notes.length));
+      const usedTemplates = new Set(existing.map(t => t.templateId));
+      const newTrackTemplateIndices = [];
+      const virtualTracks = existing.slice();
+
+      while (virtualTracks.length < neededCount) {
+        let tplIdx = VOICE_TEMPLATES.findIndex(tpl => !usedTemplates.has(tpl.id));
+        if (tplIdx < 0) tplIdx = virtualTracks.length % VOICE_TEMPLATES.length;
+        const tpl = VOICE_TEMPLATES[tplIdx];
+        usedTemplates.add(tpl.id);
+        newTrackTemplateIndices.push(tplIdx);
+        virtualTracks.push({
+          templateId: tpl.id,
+          clef: tpl.clef,
+          defaultOctave: tpl.defaultOctave,
+          notes: []
+        });
+      }
+
+      const assignments = assignChordToTrackIndices(
+        virtualTracks,
+        norm.notes,
+        typeof opts.activeTrackIndex === 'number' ? opts.activeTrackIndex : 0
+      );
+
+      const totals = virtualTracks.map((t, i) =>
+        i < existing.length ? buildTrackTimeline(t.notes).totalBeats : 0
+      );
+      const targetBeat = totals.length ? Math.max(...totals) : 0;
+      const safeDur = VALID_DURATIONS.includes(duration) ? duration : 4;
+      const isDotted = Boolean(dotted);
+
+      const perTrackAdditions = virtualTracks.map((t, i) => {
+        const defOct = clampOctave(t.defaultOctave || 5);
+        const gap = Math.max(0, targetBeat - totals[i]);
+        const paddingRests = decomposeBeatsToRests(gap, defOct);
+        const assigned = assignments[i];
+        const isRest = !assigned;
+        const stepNote = isRest
+          ? { pitch: 'p', octave: defOct, duration: safeDur, dotted: isDotted }
+          : { pitch: assigned.pitch, octave: assigned.octave, duration: safeDur, dotted: isDotted };
+        const needBassClef = i >= existing.length && !isRest && assigned.octave <= 3;
+        return {
+          trackIndex: i,
+          paddingRests: paddingRests,
+          stepNote: stepNote,
+          isRest: isRest,
+          needBassClef: needBassClef
+        };
+      });
+
+      return {
+        normalizedNotes: norm.notes,
+        truncatedCount: norm.truncatedCount,
+        targetBeat: targetBeat,
+        newTrackTemplateIndices: newTrackTemplateIndices,
+        perTrackAdditions: perTrackAdditions
+      };
+    }
+
     /* === CORE_LOGIC_END === */
 
     /* ==========================================================================
@@ -1849,16 +2267,20 @@
       showLatin: true,
       showOctave3: false,
       showOctave7: false,
-      kbOctave: 5,
+      kbLayout: 'two_hands',    // 'two_hands' | 'single'
+      kbOctave: 4,
+      chordInputMode: false,
+      stagedChord: [],          // [{ pitch, octave }]
       selectedIndex: -1,
       isPlaying: false,
       playingTrackOnlyId: null,
       playingNotesByTrack: {},  // { [trackId]: noteIndex }
       playheadBeat: null,
       staffHover: null,
-      flashedKey: null
+      flashedKeys: []           // [{ pitch, octave }]
     };
     state.activeTrackId = state.tracks[0].id;
+    let chordUndoStack = [];
 
     function getActiveTrack() {
       return state.tracks.find(t => t.id === state.activeTrackId) || state.tracks[0];
@@ -1881,6 +2303,7 @@
         state.kbOctave = 3;
         els.kbOctaveSelect.value = '3';
         renderPiano();
+        updatePianoKbLegend();
       }
 
       syncHeaderFieldsToActiveTrack();
@@ -1948,11 +2371,24 @@
       }
     }
 
-    function playSinglePreviewNote(pitch, octave, duration, dotted) {
+    function playSinglePreviewNote(pitch, octave, duration, dotted, simultaneousCount = 1) {
       const track = getActiveTrack();
       const durMs = getNoteDurationMs(duration, dotted, state.bpm);
       const ctx = getAudioContext();
-      scheduleToneAt(pitch, octave, ctx.currentTime, Math.min(durMs / 1000, 0.8), track.waveform, track.volume, 1);
+      const polyScale = 1 / Math.sqrt(Math.max(1, simultaneousCount));
+      scheduleToneAt(pitch, octave, ctx.currentTime, Math.min(durMs / 1000, 0.8), track.waveform, track.volume, polyScale);
+    }
+
+    function playChordPreview(notes, duration, dotted) {
+      if (!notes || notes.length === 0) return;
+      const track = getActiveTrack();
+      const durMs = getNoteDurationMs(duration, dotted, state.bpm);
+      const ctx = getAudioContext();
+      const now = ctx.currentTime;
+      const polyScale = 1 / Math.sqrt(Math.max(1, notes.length));
+      notes.forEach(n => {
+        scheduleToneAt(n.pitch, n.octave, now, Math.min(durMs / 1000, 0.8), track.waveform, track.volume, polyScale);
+      });
     }
 
     /* ==========================================================================
@@ -1977,14 +2413,23 @@
       btnAddPause: document.getElementById('btnAddPause'),
       btnModeRecord: document.getElementById('btnModeRecord'),
       btnModePractice: document.getElementById('btnModePractice'),
+      btnChordMode: document.getElementById('btnChordMode'),
       btnPlayAll: document.getElementById('btnPlayAll'),
       btnPlayActive: document.getElementById('btnPlayActive'),
       btnStop: document.getElementById('btnStop'),
       chkShowLatin: document.getElementById('chkShowLatin'),
       pianoSection: document.getElementById('pianoSection'),
+      kbLayoutSelect: document.getElementById('kbLayoutSelect'),
       kbOctaveSelect: document.getElementById('kbOctaveSelect'),
       btnToggleOct3: document.getElementById('btnToggleOct3'),
       btnToggleOct7: document.getElementById('btnToggleOct7'),
+      pianoKbLegend: document.getElementById('pianoKbLegend'),
+      chordBuilderBar: document.getElementById('chordBuilderBar'),
+      chordBuilderTitle: document.getElementById('chordBuilderTitle'),
+      chordStagedList: document.getElementById('chordStagedList'),
+      btnPreviewChord: document.getElementById('btnPreviewChord'),
+      btnCommitChord: document.getElementById('btnCommitChord'),
+      btnClearChord: document.getElementById('btnClearChord'),
       pianoKeyboard: document.getElementById('pianoKeyboard'),
       staffSection: document.getElementById('staffSection'),
       staffActiveBadge: document.getElementById('staffActiveBadge'),
@@ -2029,8 +2474,89 @@
       return octaves;
     }
 
+    function updatePianoKbLegend() {
+      if (!els.pianoKbLegend) return;
+      if (state.kbLayout === 'two_hands') {
+        const leftOct = state.kbOctave;
+        const rightOct1 = Math.min(MAX_OCTAVE, leftOct + 1);
+        const rightOct2 = Math.min(MAX_OCTAVE, leftOct + 2);
+        const rightLabel = rightOct2 > rightOct1 ? `${rightOct1}–${rightOct2} окт.` : `${rightOct1} окт.`;
+        els.pianoKbLegend.innerHTML = `
+          <span class="hand-pill left">Ліва рука (${leftOct} окт.): Z–M, дієзи S D G H J</span>
+          <span class="hand-pill right">Права рука (${rightLabel}): Q–U / I O P, дієзи 2 3 5 6 7 / 9 0</span>
+          <span>Натисніть 2–4 клавіші одночасно (напр. <strong>Z+C+B</strong> або <strong>Q+E+T</strong> «через одну») чи тримайте <strong>Shift + клік</strong> для акорду.</span>
+        `;
+      } else {
+        els.pianoKbLegend.innerHTML = `
+          <span class="hand-pill right">1 рука (${state.kbOctave} окт.): A S D F G H J K, дієзи W E T Y U</span>
+          <span>Натисніть 2–4 клавіші разом або увімкніть «<strong>🎹 Акорд</strong>» / <strong>Shift + клік</strong> для вводу акордами.</span>
+        `;
+      }
+    }
+
+    function syncPianoStagedHighlights() {
+      els.pianoKeyboard.querySelectorAll('.chord-staged').forEach(el => el.classList.remove('chord-staged'));
+      state.stagedChord.forEach(n => {
+        const keyEl = els.pianoKeyboard.querySelector(`[data-pitch="${n.pitch}"][data-octave="${n.octave}"]`);
+        if (keyEl) keyEl.classList.add('chord-staged');
+      });
+    }
+
+    function renderChordBuilderBar() {
+      if (!els.chordBuilderBar) return;
+      const shouldShow = state.chordInputMode || state.stagedChord.length > 0;
+      els.chordBuilderBar.classList.toggle('hidden', !shouldShow);
+      if (!shouldShow) return;
+
+      const sorted = normalizeChordNotes(state.stagedChord, MAX_TRACKS).notes;
+      els.chordBuilderTitle.textContent = `Акорд (${sorted.length}/${MAX_TRACKS}):`;
+      els.chordStagedList.innerHTML = '';
+
+      if (sorted.length === 0) {
+        const hint = document.createElement('span');
+        hint.textContent = 'Натисніть 2–4 клавіші піаніно чи ПК, щоб зібрати акорд (напр. через одну клавішу), потім тисніть «Додати».';
+        els.chordStagedList.appendChild(hint);
+      } else {
+        sorted.forEach(n => {
+          const def = NOTE_MAP[n.pitch];
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = 'chord-staged-chip';
+          chip.title = 'Клікніть, щоб прибрати ноту з акорду';
+          const latSuffix = state.showLatin ? ` (${def ? def.lat : n.pitch}${n.octave})` : '';
+          chip.textContent = `${def ? def.ua : n.pitch}${n.octave}${latSuffix} ✕`;
+          chip.addEventListener('click', () => {
+            toggleStagedChordNote(n.pitch, n.octave, false);
+          });
+          els.chordStagedList.appendChild(chip);
+        });
+      }
+
+      const empty = sorted.length === 0;
+      els.btnPreviewChord.disabled = empty;
+      els.btnCommitChord.disabled = empty;
+      els.btnClearChord.disabled = empty;
+    }
+
+    const heldKeyboardCodes = new Map(); // code -> { pitch, octave }
+    const heldPointers = new Map();      // pointerId -> { pitch, octave }
+    const liveCapture = { notes: [], timerId: null, startedAt: 0 };
+    const CHORD_WINDOW_MS = 110;
+    const CHORD_MAX_WINDOW_MS = 220;
+
+    function syncHeldPianoKeyVisuals() {
+      const heldSet = new Set();
+      heldKeyboardCodes.forEach(n => heldSet.add(`${n.pitch}:${n.octave}`));
+      heldPointers.forEach(n => heldSet.add(`${n.pitch}:${n.octave}`));
+      els.pianoKeyboard.querySelectorAll('.key-white, .key-black').forEach(el => {
+        const k = `${el.dataset.pitch}:${el.dataset.octave}`;
+        el.classList.toggle('active', heldSet.has(k));
+      });
+    }
+
     function renderPiano() {
       const octaves = getVisibleOctaves();
+      const hints = buildPianoKeyHints(state.kbLayout, state.kbOctave);
       els.pianoKeyboard.innerHTML = '';
       els.pianoKeyboard.classList.toggle('hide-latin', !state.showLatin);
 
@@ -2045,12 +2571,8 @@
           btn.dataset.pitch = n.key;
           btn.dataset.octave = oct;
 
-          let hintHtml = '';
-          if (oct === state.kbOctave) {
-            hintHtml = `<span class="kb-hint">${n.kb}</span>`;
-          } else if (oct === state.kbOctave + 1 && n.key === 'c') {
-            hintHtml = `<span class="kb-hint">K</span>`;
-          }
+          const h = hints[`${n.key}:${oct}`];
+          const hintHtml = h ? `<span class="kb-hint kb-hint-${h.hand}">${h.label}</span>` : '';
 
           btn.innerHTML = `
             ${hintHtml}
@@ -2060,7 +2582,7 @@
 
           btn.addEventListener('pointerdown', (e) => {
             e.preventDefault();
-            handlePianoKeyPress(n.key, oct, btn);
+            handlePianoPointerDown(n.key, oct, btn, e);
           });
 
           octBlock.appendChild(btn);
@@ -2074,7 +2596,8 @@
           btn.dataset.pitch = n.key;
           btn.dataset.octave = oct;
 
-          const hintHtml = (oct === state.kbOctave) ? `<span class="kb-hint">${n.kb}</span>` : '';
+          const h = hints[`${n.key}:${oct}`];
+          const hintHtml = h ? `<span class="kb-hint kb-hint-${h.hand}">${h.label}</span>` : '';
 
           btn.innerHTML = `
             ${hintHtml}
@@ -2084,7 +2607,7 @@
 
           btn.addEventListener('pointerdown', (e) => {
             e.preventDefault();
-            handlePianoKeyPress(n.key, oct, btn);
+            handlePianoPointerDown(n.key, oct, btn, e);
           });
 
           octBlock.appendChild(btn);
@@ -2092,24 +2615,37 @@
 
         els.pianoKeyboard.appendChild(octBlock);
       });
+
+      syncPianoStagedHighlights();
+      syncPianoSelectionHighlight();
+      syncHeldPianoKeyVisuals();
+      updatePianoKbLegend();
     }
 
     let flashKeyTimer = null;
 
-    function triggerKeyAndLetterFlash(pitch, octave, specificTokenIndex = -1) {
-      state.flashedKey = { pitch: pitch, octave: octave };
+    function triggerChordFlash(notes, tokenIndexByTrackId = {}) {
+      state.flashedKeys = (notes || []).map(n => ({ pitch: n.pitch, octave: n.octave }));
       if (flashKeyTimer) clearTimeout(flashKeyTimer);
-      flashPianoKey(pitch, octave, 260);
-      flashRtttlTokensForPitch(pitch, octave, specificTokenIndex);
+      state.flashedKeys.forEach(n => flashPianoKey(n.pitch, n.octave, 260));
+      flashRtttlTokensForChord(state.flashedKeys, tokenIndexByTrackId);
       if (state.viewMode !== 'piano' && !state.isPlaying) {
         renderStaff();
       }
       flashKeyTimer = setTimeout(() => {
-        state.flashedKey = null;
+        state.flashedKeys = [];
         if (state.viewMode !== 'piano' && !state.isPlaying) {
           renderStaff();
         }
       }, 280);
+    }
+
+    function triggerKeyAndLetterFlash(pitch, octave, specificTokenIndex = -1) {
+      const tokenMap = {};
+      if (specificTokenIndex >= 0) {
+        tokenMap[getActiveTrack().id] = specificTokenIndex;
+      }
+      triggerChordFlash([{ pitch: pitch, octave: octave }], tokenMap);
     }
 
     function syncPianoSelectionHighlight() {
@@ -2134,28 +2670,180 @@
       const keyEl = els.pianoKeyboard.querySelector(`[data-pitch="${pitch}"][data-octave="${octave}"]`);
       if (!keyEl) return;
       keyEl.classList.add('active');
-      setTimeout(() => keyEl.classList.remove('active'), Math.min(durationMs, 260));
+      setTimeout(() => {
+        const stillHeld = Array.from(heldKeyboardCodes.values()).some(n => n.pitch === pitch && n.octave === octave) ||
+                          Array.from(heldPointers.values()).some(n => n.pitch === pitch && n.octave === octave);
+        if (!stillHeld) keyEl.classList.remove('active');
+      }, Math.min(durationMs, 260));
     }
 
-    function handlePianoKeyPress(pitch, octave, keyEl) {
-      playSinglePreviewNote(pitch, octave, state.currentDuration, state.currentDotted);
-
-      if (keyEl) {
-        keyEl.classList.add('active');
-        setTimeout(() => keyEl.classList.remove('active'), 180);
+    function toggleStagedChordNote(pitch, octave, playSound = true) {
+      const idx = state.stagedChord.findIndex(n => n.pitch === pitch && n.octave === octave);
+      if (idx >= 0) {
+        state.stagedChord.splice(idx, 1);
+      } else {
+        if (state.stagedChord.length >= MAX_TRACKS) {
+          showStatus(`У акорді може бути не більше ${MAX_TRACKS} нот (за кількістю голосів RTTTL).`, 'error');
+          return;
+        }
+        state.stagedChord.push({ pitch: pitch, octave: octave });
+        if (playSound) {
+          playChordPreview(state.stagedChord, state.currentDuration, state.currentDotted);
+        }
       }
+      syncPianoStagedHighlights();
+      renderChordBuilderBar();
+    }
 
+    function clearStagedChord() {
+      state.stagedChord = [];
+      syncPianoStagedHighlights();
+      renderChordBuilderBar();
+    }
+
+    function commitStagedChord() {
+      if (state.stagedChord.length === 0) return;
+      const toCommit = state.stagedChord.slice();
+      state.stagedChord = [];
+      syncPianoStagedHighlights();
       if (state.mode === 'record') {
+        commitChordToTracks(toCommit, { forceChordStep: true });
+      } else {
+        playChordPreview(toCommit, state.currentDuration, state.currentDotted);
+        triggerChordFlash(toCommit, {});
+      }
+      renderChordBuilderBar();
+    }
+
+    function commitChordToTracks(rawNotes, opts = {}) {
+      if (!rawNotes || rawNotes.length === 0) return;
+      if (rawNotes.length === 1 && !opts.forceChordStep && !state.chordInputMode && state.stagedChord.length === 0) {
+        const single = rawNotes[0];
         const addedIdx = addNoteToSequence({
-          pitch: pitch,
-          octave: octave,
+          pitch: single.pitch,
+          octave: single.octave,
           duration: state.currentDuration,
           dotted: state.currentDotted
         });
-        triggerKeyAndLetterFlash(pitch, octave, addedIdx);
-      } else {
-        triggerKeyAndLetterFlash(pitch, octave, -1);
+        triggerKeyAndLetterFlash(single.pitch, single.octave, addedIdx);
+        return;
       }
+
+      const activeIdx = Math.max(0, state.tracks.findIndex(t => t.id === state.activeTrackId));
+      const plan = planChordStep(state.tracks, rawNotes, state.currentDuration, state.currentDotted, {
+        activeTrackIndex: activeIdx
+      });
+      if (!plan) return;
+
+      const prevStaffViewMode = state.staffViewMode;
+      const createdTrackIds = [];
+      plan.newTrackTemplateIndices.forEach(tplIdx => {
+        const newTrack = createTrackFromTemplate(tplIdx, []);
+        state.tracks.push(newTrack);
+        createdTrackIds.push(newTrack.id);
+      });
+
+      const addedCounts = {};
+      const addedTokenMap = {};
+      plan.perTrackAdditions.forEach(add => {
+        const tr = state.tracks[add.trackIndex];
+        if (!tr) return;
+        if (add.needBassClef) tr.clef = 'bass';
+        add.paddingRests.forEach(r => tr.notes.push(r));
+        tr.notes.push(add.stepNote);
+        addedCounts[tr.id] = add.paddingRests.length + 1;
+        if (!add.isRest) {
+          addedTokenMap[tr.id] = tr.notes.length - 1;
+        }
+      });
+
+      if (state.tracks.length > 1) {
+        state.staffViewMode = 'score';
+      }
+      state.selectedIndex = -1;
+
+      const expectedLengths = {};
+      state.tracks.forEach(t => { expectedLengths[t.id] = t.notes.length; });
+      chordUndoStack.push({
+        addedCounts: addedCounts,
+        createdTrackIds: createdTrackIds,
+        prevStaffViewMode: prevStaffViewMode,
+        expectedLengths: expectedLengths
+      });
+      if (chordUndoStack.length > 40) chordUndoStack.shift();
+
+      applyAutoOctaveVisibility();
+      updateUI();
+      triggerChordFlash(plan.normalizedNotes, addedTokenMap);
+
+      if (plan.truncatedCount > 0) {
+        showStatus('RTTTL підтримує до 4 голосів — збережено 4 ноти акорду (верхні + бас).', 'success');
+      }
+    }
+
+    function addNoteToLiveCapture(pitch, octave) {
+      const exists = liveCapture.notes.some(n => n.pitch === pitch && n.octave === octave);
+      if (!exists) {
+        liveCapture.notes.push({ pitch: pitch, octave: octave });
+      }
+      const now = performance.now();
+      if (liveCapture.notes.length === 1 && liveCapture.startedAt === 0) {
+        liveCapture.startedAt = now;
+      }
+      if (liveCapture.timerId) {
+        clearTimeout(liveCapture.timerId);
+        liveCapture.timerId = null;
+      }
+      const elapsed = now - liveCapture.startedAt;
+      const delay = Math.min(CHORD_WINDOW_MS, Math.max(25, CHORD_MAX_WINDOW_MS - elapsed));
+      liveCapture.timerId = setTimeout(flushLiveCapture, delay);
+    }
+
+    function flushLiveCapture() {
+      if (liveCapture.timerId) {
+        clearTimeout(liveCapture.timerId);
+        liveCapture.timerId = null;
+      }
+      if (liveCapture.notes.length === 0) {
+        liveCapture.startedAt = 0;
+        return;
+      }
+      const batch = liveCapture.notes.slice();
+      liveCapture.notes = [];
+      liveCapture.startedAt = 0;
+
+      if (state.mode === 'record') {
+        commitChordToTracks(batch);
+      } else {
+        triggerChordFlash(batch, {});
+      }
+    }
+
+    function handlePianoPointerDown(pitch, octave, keyEl, e) {
+      if (e && e.pointerType === 'mouse' && e.button !== 0) return;
+
+      if (state.chordInputMode || (e && e.shiftKey)) {
+        toggleStagedChordNote(pitch, octave, true);
+        flashPianoKey(pitch, octave, 180);
+        return;
+      }
+
+      if (!e || e.pointerType === 'mouse') {
+        playSinglePreviewNote(pitch, octave, state.currentDuration, state.currentDotted, 1);
+        flashPianoKey(pitch, octave, 180);
+        if (state.mode === 'record') {
+          commitChordToTracks([{ pitch: pitch, octave: octave }]);
+        } else {
+          triggerChordFlash([{ pitch: pitch, octave: octave }], {});
+        }
+        return;
+      }
+
+      // Сенсорне або перове натискання (мультитач двома руками)
+      heldPointers.set(e.pointerId, { pitch: pitch, octave: octave });
+      syncHeldPianoKeyVisuals();
+      playSinglePreviewNote(pitch, octave, state.currentDuration, state.currentDotted, heldPointers.size + heldKeyboardCodes.size);
+      addNoteToLiveCapture(pitch, octave);
     }
 
     /* ==========================================================================
@@ -2333,6 +3021,7 @@
     function removeTrack(trackId) {
       if (state.tracks.length <= 1) return;
       stopPlayback();
+      chordUndoStack = [];
       const idx = state.tracks.findIndex(t => t.id === trackId);
       if (idx < 0) return;
       state.tracks.splice(idx, 1);
@@ -2436,7 +3125,7 @@
       els.btnMoveRight.disabled = !hasSel || state.selectedIndex === track.notes.length - 1;
       els.btnDeleteSelected.disabled = !hasSel;
       els.btnDeselect.disabled = !hasSel;
-      els.btnUndo.disabled = track.notes.length === 0;
+      els.btnUndo.disabled = track.notes.length === 0 && chordUndoStack.length === 0;
       els.btnClear.disabled = track.notes.length === 0;
 
       if (hasSel) {
@@ -2456,6 +3145,7 @@
       els.btnDotted.classList.toggle('btn-warning-active', state.currentDotted);
       els.btnModeRecord.classList.toggle('btn-active', state.mode === 'record');
       els.btnModePractice.classList.toggle('btn-active', state.mode === 'practice');
+      els.btnChordMode.classList.toggle('btn-chord-active', state.chordInputMode);
 
       const activeTrack = getActiveTrack();
       els.btnClefTreble.classList.toggle('btn-active', activeTrack.clef === 'treble');
@@ -2853,8 +3543,9 @@
           const x = xMap.getX(ev.startBeat) + 18;
           const isSel = isActive && ev.index === state.selectedIndex;
           const isPlay = ev.index === playingIdx;
-          const isFlashed = !isPlay && !isSel && isActive && state.flashedKey &&
-            n.pitch !== 'p' && n.pitch === state.flashedKey.pitch && n.octave === state.flashedKey.octave;
+          const isFlashed = !isPlay && !isSel && (isActive || state.flashedKeys.length > 1) &&
+            state.flashedKeys.length > 0 && n.pitch !== 'p' &&
+            state.flashedKeys.some(fk => fk.pitch === n.pitch && fk.octave === n.octave);
           const noteColor = isPlay ? '#d97706' : (isSel ? '#2563eb' : (isFlashed ? '#0284c7' : (isActive ? '#0f172a' : track.color)));
 
           if (n.pitch === 'p') {
@@ -3125,21 +3816,26 @@
     }
 
     let flashTokenTimer = null;
-    function flashRtttlTokensForPitch(pitch, octave, specificIndex = -1) {
-      const track = getActiveTrack();
+    function flashRtttlTokensForChord(notes, tokenIndexByTrackId = {}) {
       els.rtttlTracksList.querySelectorAll('.rtttl-tok.key-flash').forEach(el => el.classList.remove('key-flash'));
-      const tokens = els.rtttlTracksList.querySelectorAll(`.rtttl-tok[data-track-id="${track.id}"]`);
-      tokens.forEach(tokEl => {
-        const idx = parseInt(tokEl.dataset.noteIndex, 10);
-        if (specificIndex >= 0) {
-          if (idx === specificIndex) tokEl.classList.add('key-flash');
-        } else {
+      const explicitTrackIds = Object.keys(tokenIndexByTrackId || {});
+      if (explicitTrackIds.length > 0) {
+        explicitTrackIds.forEach(tId => {
+          const targetIdx = tokenIndexByTrackId[tId];
+          const tokEl = els.rtttlTracksList.querySelector(`.rtttl-tok[data-track-id="${tId}"][data-note-index="${targetIdx}"]`);
+          if (tokEl) tokEl.classList.add('key-flash');
+        });
+      } else if (notes && notes.length > 0) {
+        const track = getActiveTrack();
+        const tokens = els.rtttlTracksList.querySelectorAll(`.rtttl-tok[data-track-id="${track.id}"]`);
+        tokens.forEach(tokEl => {
+          const idx = parseInt(tokEl.dataset.noteIndex, 10);
           const n = track.notes[idx];
-          if (n && n.pitch === pitch && n.octave === octave) {
+          if (n && notes.some(fk => fk.pitch === n.pitch && fk.octave === n.octave)) {
             tokEl.classList.add('key-flash');
           }
-        }
-      });
+        });
+      }
       if (flashTokenTimer) clearTimeout(flashTokenTimer);
       flashTokenTimer = setTimeout(() => {
         els.rtttlTracksList.querySelectorAll('.rtttl-tok.key-flash').forEach(el => el.classList.remove('key-flash'));
@@ -3302,6 +3998,7 @@
       const showFeedback = opts.showFeedback !== false;
       try {
         stopPlayback();
+        chordUndoStack = [];
         const data = parseRtttl(rtttlText);
         const track = state.tracks.find(t => t.id === trackId) || getActiveTrack();
         if (state.tracks.length === 1) {
@@ -3331,6 +4028,7 @@
     function loadRtttlIntoState(rtttlText, showFeedback = true, opts = {}) {
       try {
         stopPlayback();
+        chordUndoStack = [];
         const parsedList = parseMultiRtttl(rtttlText);
 
         if (parsedList.length === 1) {
@@ -3384,6 +4082,7 @@
     function loadPresetByKey(key, showFeedback = true) {
       const preset = PRESETS[key];
       if (!preset) return;
+      chordUndoStack = [];
       if (typeof preset === 'string') {
         // Одноголосний пресет: якщо активних треків було кілька, переводимо у 1 трек для чистого відтворення
         stopPlayback();
@@ -3596,6 +4295,7 @@
     function updateUI(opts = {}) {
       updateBadges();
       updateToolbarButtons();
+      renderChordBuilderBar();
       renderTracksPanel();
       renderNoteStrip();
       syncPianoSelectionHighlight();
@@ -3694,6 +4394,18 @@
     els.btnModeRecord.addEventListener('click', () => { state.mode = 'record'; updateToolbarButtons(); });
     els.btnModePractice.addEventListener('click', () => { state.mode = 'practice'; updateToolbarButtons(); });
 
+    els.btnChordMode.addEventListener('click', () => {
+      state.chordInputMode = !state.chordInputMode;
+      updateToolbarButtons();
+      renderChordBuilderBar();
+    });
+    els.btnPreviewChord.addEventListener('click', () => {
+      const sorted = normalizeChordNotes(state.stagedChord, MAX_TRACKS).notes;
+      playChordPreview(sorted, state.currentDuration, state.currentDotted);
+    });
+    els.btnCommitChord.addEventListener('click', commitStagedChord);
+    els.btnClearChord.addEventListener('click', clearStagedChord);
+
     els.btnPlayAll.addEventListener('click', () => startPlayback(false));
     els.btnPlayActive.addEventListener('click', () => startPlayback(true));
     els.btnStop.addEventListener('click', stopPlayback);
@@ -3701,10 +4413,30 @@
     els.chkShowLatin.addEventListener('change', e => {
       state.showLatin = e.target.checked;
       els.pianoKeyboard.classList.toggle('hide-latin', !state.showLatin);
+      renderChordBuilderBar();
       renderNoteStrip();
       if (state.viewMode !== 'piano') {
         renderStaff();
       }
+    });
+
+    els.kbLayoutSelect.addEventListener('change', e => {
+      state.kbLayout = e.target.value === 'single' ? 'single' : 'two_hands';
+      if (state.kbLayout === 'two_hands') {
+        if (state.kbOctave === 7) {
+          state.kbOctave = 6;
+          els.kbOctaveSelect.value = '6';
+        }
+        if (state.kbOctave >= 6 && !state.showOctave7) {
+          state.showOctave7 = true;
+          els.btnToggleOct7.textContent = 'Сховати 7-му октаву';
+        }
+        if (state.kbOctave === 3 && !state.showOctave3) {
+          state.showOctave3 = true;
+          els.btnToggleOct3.textContent = 'Сховати 3-тю октаву';
+        }
+      }
+      renderPiano();
     });
 
     els.kbOctaveSelect.addEventListener('change', e => {
@@ -3713,7 +4445,7 @@
         state.showOctave3 = true;
         els.btnToggleOct3.textContent = 'Сховати 3-тю октаву';
       }
-      if (state.kbOctave === 7 && !state.showOctave7) {
+      if ((state.kbOctave === 7 || (state.kbLayout === 'two_hands' && state.kbOctave >= 6)) && !state.showOctave7) {
         state.showOctave7 = true;
         els.btnToggleOct7.textContent = 'Сховати 7-му октаву';
       }
@@ -3784,6 +4516,7 @@
       const track = getActiveTrack();
       const i = state.selectedIndex;
       if (i > 0) {
+        chordUndoStack = [];
         [track.notes[i - 1], track.notes[i]] = [track.notes[i], track.notes[i - 1]];
         state.selectedIndex = i - 1;
         updateUI();
@@ -3794,6 +4527,7 @@
       const track = getActiveTrack();
       const i = state.selectedIndex;
       if (i >= 0 && i < track.notes.length - 1) {
+        chordUndoStack = [];
         [track.notes[i + 1], track.notes[i]] = [track.notes[i], track.notes[i + 1]];
         state.selectedIndex = i + 1;
         updateUI();
@@ -3803,6 +4537,7 @@
     els.btnDeleteSelected.addEventListener('click', () => {
       const track = getActiveTrack();
       if (state.selectedIndex >= 0 && state.selectedIndex < track.notes.length) {
+        chordUndoStack = [];
         track.notes.splice(state.selectedIndex, 1);
         if (state.selectedIndex >= track.notes.length) {
           state.selectedIndex = track.notes.length - 1;
@@ -3817,6 +4552,41 @@
     });
 
     els.btnUndo.addEventListener('click', () => {
+      if (chordUndoStack.length > 0) {
+        const lastEntry = chordUndoStack[chordUndoStack.length - 1];
+        const matches = Object.entries(lastEntry.expectedLengths).every(([id, len]) => {
+          const t = state.tracks.find(x => x.id === id);
+          return t && t.notes.length === len;
+        });
+        if (matches) {
+          chordUndoStack.pop();
+          Object.entries(lastEntry.addedCounts).forEach(([id, count]) => {
+            const t = state.tracks.find(x => x.id === id);
+            if (t && count > 0) {
+              t.notes.splice(Math.max(0, t.notes.length - count), count);
+            }
+          });
+          if (lastEntry.createdTrackIds && lastEntry.createdTrackIds.length > 0) {
+            const createdSet = new Set(lastEntry.createdTrackIds);
+            state.tracks = state.tracks.filter(t => !(createdSet.has(t.id) && t.notes.length === 0) || state.tracks.length <= 1);
+            if (state.tracks.length === 0) {
+              state.tracks = [createTrackFromTemplate(0, [])];
+            }
+            if (!state.tracks.some(t => t.id === state.activeTrackId)) {
+              state.activeTrackId = state.tracks[0].id;
+            }
+            if (state.tracks.length <= 1 && lastEntry.prevStaffViewMode) {
+              state.staffViewMode = lastEntry.prevStaffViewMode;
+            }
+          }
+          state.selectedIndex = -1;
+          syncHeaderFieldsToActiveTrack();
+          updateUI();
+          return;
+        }
+        chordUndoStack = [];
+      }
+
       const track = getActiveTrack();
       if (track.notes.length > 0) {
         track.notes.pop();
@@ -3829,6 +4599,7 @@
 
     els.btnClear.addEventListener('click', () => {
       stopPlayback();
+      chordUndoStack = [];
       const track = getActiveTrack();
       track.notes = [];
       state.selectedIndex = -1;
@@ -3877,22 +4648,6 @@
       }, 400);
     });
 
-    const KB_MAP = {
-      'KeyA': { pitch: 'c',  octOffset: 0 },
-      'KeyW': { pitch: 'c#', octOffset: 0 },
-      'KeyS': { pitch: 'd',  octOffset: 0 },
-      'KeyE': { pitch: 'd#', octOffset: 0 },
-      'KeyD': { pitch: 'e',  octOffset: 0 },
-      'KeyF': { pitch: 'f',  octOffset: 0 },
-      'KeyT': { pitch: 'f#', octOffset: 0 },
-      'KeyG': { pitch: 'g',  octOffset: 0 },
-      'KeyY': { pitch: 'g#', octOffset: 0 },
-      'KeyH': { pitch: 'a',  octOffset: 0 },
-      'KeyU': { pitch: 'a#', octOffset: 0 },
-      'KeyJ': { pitch: 'b',  octOffset: 0 },
-      'KeyK': { pitch: 'c',  octOffset: 1 }
-    };
-
     document.addEventListener('keydown', (e) => {
       const tag = e.target.tagName;
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
@@ -3902,6 +4657,18 @@
         e.preventDefault();
         if (state.isPlaying) stopPlayback();
         else startPlayback(false);
+        return;
+      }
+
+      if (e.code === 'Enter' && state.stagedChord.length > 0) {
+        e.preventDefault();
+        commitStagedChord();
+        return;
+      }
+
+      if (e.code === 'Escape' && state.stagedChord.length > 0) {
+        e.preventDefault();
+        clearStagedChord();
         return;
       }
 
@@ -3924,13 +4691,58 @@
         return;
       }
 
-      const mapped = KB_MAP[e.code];
+      const mapped = resolveKeyboardNote(e.code, state.kbLayout, state.kbOctave);
       if (mapped) {
-        const targetOct = state.kbOctave + mapped.octOffset;
-        if (targetOct >= MIN_OCTAVE && targetOct <= MAX_OCTAVE) {
-          e.preventDefault();
-          handlePianoKeyPress(mapped.pitch, targetOct, null);
+        e.preventDefault();
+        if (state.chordInputMode || e.shiftKey) {
+          toggleStagedChordNote(mapped.pitch, mapped.octave, true);
+          flashPianoKey(mapped.pitch, mapped.octave, 180);
+          return;
         }
+        heldKeyboardCodes.set(e.code, { pitch: mapped.pitch, octave: mapped.octave });
+        syncHeldPianoKeyVisuals();
+        playSinglePreviewNote(
+          mapped.pitch,
+          mapped.octave,
+          state.currentDuration,
+          state.currentDotted,
+          heldKeyboardCodes.size + heldPointers.size
+        );
+        addNoteToLiveCapture(mapped.pitch, mapped.octave);
+      }
+    });
+
+    document.addEventListener('keyup', (e) => {
+      if (heldKeyboardCodes.has(e.code)) {
+        heldKeyboardCodes.delete(e.code);
+        syncHeldPianoKeyVisuals();
+        if (heldKeyboardCodes.size === 0 && heldPointers.size === 0 && liveCapture.notes.length > 0) {
+          flushLiveCapture();
+        }
+      }
+      if ((e.key === 'Shift' || e.code === 'ShiftLeft' || e.code === 'ShiftRight') &&
+          !state.chordInputMode && state.stagedChord.length > 0) {
+        commitStagedChord();
+      }
+    });
+
+    function releaseTrackedPointer(e) {
+      if (!heldPointers.has(e.pointerId)) return;
+      heldPointers.delete(e.pointerId);
+      syncHeldPianoKeyVisuals();
+      if (heldPointers.size === 0 && heldKeyboardCodes.size === 0 && liveCapture.notes.length > 0) {
+        flushLiveCapture();
+      }
+    }
+    document.addEventListener('pointerup', releaseTrackedPointer);
+    document.addEventListener('pointercancel', releaseTrackedPointer);
+
+    window.addEventListener('blur', () => {
+      heldKeyboardCodes.clear();
+      heldPointers.clear();
+      syncHeldPianoKeyVisuals();
+      if (liveCapture.notes.length > 0) {
+        flushLiveCapture();
       }
     });
 

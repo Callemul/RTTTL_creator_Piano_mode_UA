@@ -39,11 +39,14 @@ function loadCore() {
     this.__exports = {
       MIN_OCTAVE, MAX_OCTAVE, MAX_TRACKS, VALID_DURATIONS,
       NOTE_DEFS, NOTE_MAP, VOICE_TEMPLATES, PRESETS,
-      clampOctave, clampBpm, getNoteFrequency, getNoteBeats, getNoteDurationMs,
+      KB_LAYOUT_SINGLE, KB_LAYOUT_TWO_HANDS,
+      clampOctave, clampBpm, getNoteFrequency, getNoteBeats, getNoteDurationMs, getNoteMidi,
       sanitizeRtttlName, formatRtttlTrackTokens, generateRtttlForTrack, parseRtttl, parseMultiRtttl,
       buildTrackTimeline, getAudibleTrackIds, buildPolyphonicSchedule,
       pitchToDiatonicStep, diatonicStepToPitch, getStaffOffset, getLedgerLineOffsets,
-      getStemDirection, offsetToPitch, transposeNoteSemitones, buildBeatXMap, hasOctaveNotes
+      getStemDirection, offsetToPitch, transposeNoteSemitones, buildBeatXMap, hasOctaveNotes,
+      getKeyboardLayoutMap, resolveKeyboardNote, buildPianoKeyHints,
+      decomposeBeatsToRests, normalizeChordNotes, assignChordToTrackIndices, planChordStep
     };`,
     sandbox
   );
@@ -289,4 +292,156 @@ test('buildBeatXMap вирівнює спільні долі різних тре
   assert.ok(x025 - x0 >= 34);
   assert.ok(x05 - x025 >= 34);
   assert.ok(x1 - x05 >= 34);
+});
+
+test('KB_LAYOUT_TWO_HANDS та KB_LAYOUT_SINGLE не мають колізій клавіш і коректно розвʼязують обидві руки', () => {
+  const twoHands = core.getKeyboardLayoutMap('two_hands');
+  const single = core.getKeyboardLayoutMap('single');
+
+  assert.equal(Object.keys(twoHands).length, 29);
+  assert.equal(Object.keys(single).length, 13);
+
+  // Ліва рука (Z, C, B — акорд «через одну клавішу» у базовій октаві 4)
+  assert.deepEqual(plain(core.resolveKeyboardNote('KeyZ', 'two_hands', 4)), { pitch: 'c', octave: 4, label: 'Z', hand: 'left' });
+  assert.deepEqual(plain(core.resolveKeyboardNote('KeyC', 'two_hands', 4)), { pitch: 'e', octave: 4, label: 'C', hand: 'left' });
+  assert.deepEqual(plain(core.resolveKeyboardNote('KeyB', 'two_hands', 4)), { pitch: 'g', octave: 4, label: 'B', hand: 'left' });
+
+  // Права рука (Q, E, T — октава +1, та I, O, P — октава +2)
+  assert.deepEqual(plain(core.resolveKeyboardNote('KeyQ', 'two_hands', 4)), { pitch: 'c', octave: 5, label: 'Q', hand: 'right' });
+  assert.deepEqual(plain(core.resolveKeyboardNote('KeyE', 'two_hands', 4)), { pitch: 'e', octave: 5, label: 'E', hand: 'right' });
+  assert.deepEqual(plain(core.resolveKeyboardNote('KeyT', 'two_hands', 4)), { pitch: 'g', octave: 5, label: 'T', hand: 'right' });
+  assert.deepEqual(plain(core.resolveKeyboardNote('KeyI', 'two_hands', 4)), { pitch: 'c', octave: 6, label: 'I', hand: 'right' });
+  assert.deepEqual(plain(core.resolveKeyboardNote('KeyP', 'two_hands', 4)), { pitch: 'e', octave: 6, label: 'P', hand: 'right' });
+
+  // Обмеження MAX_OCTAVE = 7
+  assert.equal(core.resolveKeyboardNote('KeyI', 'two_hands', 6), null);
+  assert.deepEqual(plain(core.resolveKeyboardNote('KeyQ', 'two_hands', 6)), { pitch: 'c', octave: 7, label: 'Q', hand: 'right' });
+
+  // 1-октавна розкладка
+  assert.deepEqual(plain(core.resolveKeyboardNote('KeyA', 'single', 5)), { pitch: 'c', octave: 5, label: 'A', hand: 'right' });
+  assert.deepEqual(plain(core.resolveKeyboardNote('KeyK', 'single', 5)), { pitch: 'c', octave: 6, label: 'K', hand: 'right' });
+
+  const hints = core.buildPianoKeyHints('two_hands', 4);
+  assert.deepEqual(plain(hints['c:4']), { label: 'Z', hand: 'left' });
+  assert.deepEqual(plain(hints['c:5']), { label: 'Q', hand: 'right' });
+  assert.deepEqual(plain(hints['e:6']), { label: 'P', hand: 'right' });
+});
+
+test('decomposeBeatsToRests точно розкладає проміжки долей у стандартні RTTTL-паузи', () => {
+  assert.deepEqual(plain(core.decomposeBeatsToRests(0, 5)), []);
+
+  const gaps = [0.125, 0.1875, 0.25, 0.3125, 0.4375, 0.5, 0.75, 1, 1.5, 2.5, 3, 4, 5.5];
+  gaps.forEach(gap => {
+    const rests = core.decomposeBeatsToRests(gap, 4);
+    assert.ok(rests.length > 0, `Очікувались паузи для gap=${gap}`);
+    const sum = rests.reduce((s, r) => {
+      assert.equal(r.pitch, 'p');
+      assert.equal(r.octave, 4);
+      return s + core.getNoteBeats(r.duration, r.dotted);
+    }, 0);
+    assert.ok(Math.abs(sum - gap) < 1e-9, `Для gap=${gap} сума пауз = ${sum}`);
+  });
+});
+
+test('normalizeChordNotes дедуплікує, ігнорує паузи, сортує зверху вниз і обрізає >4 нот зі збереженням баса', () => {
+  const res = core.normalizeChordNotes([
+    { pitch: 'p', octave: 5 },
+    { pitch: 'c', octave: 4 },
+    { pitch: 'g', octave: 5 },
+    { pitch: 'c', octave: 4 },
+    { pitch: 'c', octave: 3 },
+    { pitch: 'e', octave: 5 },
+    { pitch: 'c', octave: 5 }
+  ], 4);
+
+  assert.equal(res.truncatedCount, 1);
+  assert.deepEqual(plain(res.notes), [
+    { pitch: 'g', octave: 5 },
+    { pitch: 'e', octave: 5 },
+    { pitch: 'c', octave: 5 },
+    { pitch: 'c', octave: 3 }
+  ]);
+});
+
+test('planChordStep розкладає тризвуки та дворучні акорди по треках SATB, вирівнює паузами і дає валідний RTTTL', () => {
+  // 1) Тризвук «через одну клавішу» (До5 + Мі5 + Соль5) на 1 порожньому треку
+  const tracks1 = [{ id: 's1', templateId: 'soprano', clef: 'treble', defaultOctave: 5, notes: [] }];
+  const plan1 = core.planChordStep(tracks1, [
+    { pitch: 'c', octave: 5 },
+    { pitch: 'e', octave: 5 },
+    { pitch: 'g', octave: 5 }
+  ], 4, false, { activeTrackIndex: 0 });
+
+  assert.deepEqual(plain(plan1.newTrackTemplateIndices), [1, 2]); // Alto, Tenor
+  assert.equal(plan1.perTrackAdditions.length, 3);
+  assert.deepEqual(plain(plan1.perTrackAdditions.map(a => a.stepNote)), [
+    { pitch: 'g', octave: 5, duration: 4, dotted: false },
+    { pitch: 'e', octave: 5, duration: 4, dotted: false },
+    { pitch: 'c', octave: 5, duration: 4, dotted: false }
+  ]);
+
+  // 2) Дворучний 4-нотний акорд після 3 долей у Сопрано -> нові треки отримують 2p. (3 долі)
+  const tracks2 = [{
+    id: 's1', templateId: 'soprano', clef: 'treble', defaultOctave: 5,
+    notes: [
+      { pitch: 'c', octave: 5, duration: 2, dotted: false },
+      { pitch: 'd', octave: 5, duration: 4, dotted: false }
+    ]
+  }];
+  const plan2 = core.planChordStep(tracks2, [
+    { pitch: 'c', octave: 3 },
+    { pitch: 'c', octave: 4 },
+    { pitch: 'e', octave: 5 },
+    { pitch: 'g', octave: 5 }
+  ], 4, false, { activeTrackIndex: 0 });
+
+  assert.equal(plan2.targetBeat, 3);
+  assert.deepEqual(plain(plan2.newTrackTemplateIndices), [1, 2, 3]);
+  assert.equal(plan2.perTrackAdditions[0].paddingRests.length, 0);
+  assert.equal(plan2.perTrackAdditions[3].needBassClef, true);
+  plan2.perTrackAdditions.slice(1).forEach(add => {
+    const padBeats = add.paddingRests.reduce((s, r) => s + core.getNoteBeats(r.duration, r.dotted), 0);
+    assert.equal(padBeats, 3);
+  });
+
+  // 3) 2-нотний інтервал із басом (c3 + g5) при 4 треках SATB -> g5 у Сопрано, паузи в Альті/Тенорі, c3 у Басі
+  const satb = [
+    { id: 's', templateId: 'soprano', clef: 'treble', defaultOctave: 5, notes: [] },
+    { id: 'a', templateId: 'alto', clef: 'treble', defaultOctave: 4, notes: [] },
+    { id: 't', templateId: 'tenor', clef: 'treble', defaultOctave: 4, notes: [] },
+    { id: 'b', templateId: 'bass', clef: 'bass', defaultOctave: 3, notes: [] }
+  ];
+  const planBass = core.planChordStep(satb, [
+    { pitch: 'c', octave: 3 },
+    { pitch: 'g', octave: 5 }
+  ], 4, false, { activeTrackIndex: 0 });
+  assert.equal(planBass.perTrackAdditions[0].stepNote.pitch, 'g');
+  assert.equal(planBass.perTrackAdditions[1].isRest, true);
+  assert.equal(planBass.perTrackAdditions[2].isRest, true);
+  assert.equal(planBass.perTrackAdditions[3].stepNote.pitch, 'c');
+  assert.equal(planBass.perTrackAdditions[3].stepNote.octave, 3);
+
+  // 4) 2-нотний інтервал у 5-й октаві (c5 + e5) при 4 треках SATB -> e5 в Сопрано, c5 в Альті, паузи в Тенорі/Басі
+  const planUpper = core.planChordStep(satb, [
+    { pitch: 'c', octave: 5 },
+    { pitch: 'e', octave: 5 }
+  ], 8, true, { activeTrackIndex: 0 });
+  assert.equal(planUpper.perTrackAdditions[0].stepNote.pitch, 'e');
+  assert.equal(planUpper.perTrackAdditions[1].stepNote.pitch, 'c');
+  assert.equal(planUpper.perTrackAdditions[2].isRest, true);
+  assert.equal(planUpper.perTrackAdditions[3].isRest, true);
+
+  // 5) Генерація RTTTL і зворотний парсинг після застосування плану 2
+  const applied = satb.map((tr, i) => ({
+    ...tr,
+    slug: tr.templateId,
+    defaultDuration: 4,
+    notes: [...(i === 0 ? tracks2[0].notes : []), ...plan2.perTrackAdditions[i].paddingRests, plan2.perTrackAdditions[i].stepNote]
+  }));
+  applied.forEach(tr => {
+    const rtttl = core.generateRtttlForTrack(tr, 120, 'ChordTest', true);
+    const parsed = core.parseRtttl(rtttl);
+    const total = core.buildTrackTimeline(parsed.notes).totalBeats;
+    assert.equal(total, 4);
+  });
 });
