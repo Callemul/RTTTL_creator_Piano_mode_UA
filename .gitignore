@@ -1,0 +1,46 @@
+# Розділ «Секрети» заповнюють до першого коміту. Новий секретний файл спершу додають сюди.
+
+# --- Секрети ---
+# Справжні значення — лише в цих файлах. У git іде .env.example з порожніми полями.
+.env
+.env.*
+!.env.example
+.dev.vars
+secrets.*
+config.local.*
+settings.local.*
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+keystore.properties
+local.properties
+credentials*.json
+client_secret*.json
+service-account*.json
+token.json
+
+# --- Залежності, збірка, артефакти ---
+node_modules/
+dist*/
+coverage/
+*.log
+
+# --- Тимчасове (краще одразу в %TEMP%) ---
+scratch/
+tmp/
+.tmp/
+*.tmp
+
+# --- ОС і редактори ---
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# --- Тип проєкту: content-site ---
+# Звіти браузерних тестів
+test-results/
+playwright-report/
+.cache/
