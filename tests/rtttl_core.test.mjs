@@ -29,6 +29,8 @@ function loadCore() {
     Number,
     Boolean,
     Error,
+    JSON,
+    Date,
     parseInt,
     parseFloat,
     isNaN
@@ -38,6 +40,7 @@ function loadCore() {
     `${coreScript}
     this.__exports = {
       MIN_OCTAVE, MAX_OCTAVE, MAX_TRACKS, VALID_DURATIONS,
+      VALID_KB_LAYOUTS, SETTINGS_SCHEMA_FORMAT, SETTINGS_SCHEMA_VERSION, BINDABLE_KEY_LABELS,
       NOTE_DEFS, NOTE_MAP, VOICE_TEMPLATES, PRESETS,
       KB_LAYOUT_SINGLE, KB_LAYOUT_TWO_HANDS,
       clampOctave, clampBpm, getNoteFrequency, getNoteBeats, getNoteDurationMs, getNoteMidi,
@@ -45,8 +48,12 @@ function loadCore() {
       buildTrackTimeline, getAudibleTrackIds, buildPolyphonicSchedule,
       pitchToDiatonicStep, diatonicStepToPitch, getStaffOffset, getLedgerLineOffsets,
       getStemDirection, offsetToPitch, transposeNoteSemitones, buildBeatXMap, hasOctaveNotes,
+      isBindableKeyCode, formatKeyCodeLabel, materializeLayoutToCustomMap, sanitizeCustomKeyMap,
+      setCustomKeyBinding, removeCustomKeyBindingForNote, findBoundCodeForNote, getCustomKeyMapOctaves,
       getKeyboardLayoutMap, resolveKeyboardNote, buildPianoKeyHints,
-      decomposeBeatsToRests, normalizeChordNotes, assignChordToTrackIndices, planChordStep
+      decomposeBeatsToRests, normalizeChordNotes, assignChordToTrackIndices, planChordStep,
+      getDefaultAppSettings, sanitizeTrackSettingsList, extractSettingsFromState,
+      serializeSettingsExport, parseSettingsImport
     };`,
     sandbox
   );
@@ -444,4 +451,177 @@ test('planChordStep розкладає тризвуки та дворучні а
     const total = core.buildTrackTimeline(parsed.notes).totalBeats;
     assert.equal(total, 4);
   });
+});
+
+test('Своя розкладка: призначення клавіш 1-до-1, копіювання Старої/Нової та санітизація', () => {
+  assert.equal(core.isBindableKeyCode('KeyQ'), true);
+  assert.equal(core.isBindableKeyCode('Digit2'), true);
+  assert.equal(core.isBindableKeyCode('Comma'), true);
+  assert.equal(core.isBindableKeyCode('Numpad1'), true);
+  assert.equal(core.isBindableKeyCode('Space'), false);
+  assert.equal(core.isBindableKeyCode('Enter'), false);
+  assert.equal(core.isBindableKeyCode('Escape'), false);
+  assert.equal(core.isBindableKeyCode('ShiftLeft'), false);
+  assert.equal(core.isBindableKeyCode('ArrowUp'), false);
+  assert.equal(core.isBindableKeyCode('F1'), false);
+
+  // Копіювання Старої (A–K) та Нової (2 руки) у свою карту
+  const oldCustom = core.materializeLayoutToCustomMap('single', 4);
+  assert.equal(Object.keys(oldCustom).length, 13);
+  assert.deepEqual(plain(oldCustom.KeyA), { pitch: 'c', octave: 4, label: 'A', hand: 'right' });
+  assert.deepEqual(plain(oldCustom.KeyK), { pitch: 'c', octave: 5, label: 'K', hand: 'right' });
+
+  const newCustom = core.materializeLayoutToCustomMap('two_hands', 6);
+  assert.equal(newCustom.KeyI, undefined); // октава 8 відсікається
+  assert.deepEqual(plain(newCustom.KeyQ), { pitch: 'c', octave: 7, label: 'Q', hand: 'right' });
+
+  // Призначення, перепризначення без колізій та іммутабельність
+  const initial = {};
+  const r1 = core.setCustomKeyBinding(initial, 'KeyQ', 'c', 3);
+  assert.equal(r1.ok, true);
+  assert.deepEqual(plain(initial), {});
+
+  const r2 = core.setCustomKeyBinding(r1.map, 'Numpad5', 'f#', 7);
+  assert.equal(r2.ok, true);
+  assert.equal(r2.map.Numpad5.label, 'N5');
+
+  // Перепризначення іншої клавіші на c3 замінює стару (KeyQ)
+  const r3 = core.setCustomKeyBinding(r2.map, 'Comma', 'c', 3);
+  assert.equal(r3.ok, true);
+  assert.equal(r3.replacedCode, 'KeyQ');
+  assert.equal(r3.map.KeyQ, undefined);
+  assert.equal(r3.map.Comma.label, ',');
+
+  // Відхилення зарезервованої клавіші та паузи
+  const badKey = core.setCustomKeyBinding(r3.map, 'Space', 'd', 4);
+  assert.equal(badKey.ok, false);
+  const badPitch = core.setCustomKeyBinding(r3.map, 'KeyZ', 'p', 4);
+  assert.equal(badPitch.ok, false);
+
+  // resolveKeyboardNote і buildPianoKeyHints для 'custom' не залежать від baseOctave
+  assert.deepEqual(plain(core.resolveKeyboardNote('Comma', 'custom', 6, r3.map)), {
+    pitch: 'c', octave: 3, label: ',', hand: 'custom'
+  });
+  const hints = core.buildPianoKeyHints('custom', 6, r3.map);
+  assert.deepEqual(plain(hints['c:3']), { label: ',', hand: 'custom' });
+  assert.deepEqual(plain(hints['f#:7']), { label: 'N5', hand: 'custom' });
+
+  const octInfo = core.getCustomKeyMapOctaves(r3.map);
+  assert.deepEqual(plain(octInfo), { hasOct3: true, hasOct7: true, count: 2 });
+
+  // Видалення прив'язки
+  const found = core.findBoundCodeForNote(r3.map, 'f#', 7);
+  assert.equal(found.code, 'Numpad5');
+  const removed = core.removeCustomKeyBindingForNote(r3.map, 'f#', 7);
+  assert.equal(removed.removedCode, 'Numpad5');
+  assert.equal(removed.map.Numpad5, undefined);
+
+  // Санітизація захищає label від XSS та відкидає дублікати нот
+  const dirty = core.sanitizeCustomKeyMap({
+    KeyA: { pitch: 'e', octave: 5, label: '<script>alert(1)</script>', hand: 'bad' },
+    KeyB: { pitch: 'e', octave: 5, label: 'B', hand: 'left' }, // дублікат e:5
+    Space: { pitch: 'g', octave: 5, label: 'Space' }
+  });
+  assert.deepEqual(plain(dirty), {
+    KeyA: { pitch: 'e', octave: 5, label: 'A', hand: 'custom' }
+  });
+});
+
+test('Експорт та імпорт усіх налаштувань (round-trip без витоку нот мелодії)', () => {
+  const customMap = core.setCustomKeyBinding(
+    core.setCustomKeyBinding({}, 'KeyQ', 'c', 3, 'left').map,
+    'Numpad9', 'a#', 7, 'custom'
+  ).map;
+
+  const fullState = {
+    name: 'SecretSongTitle',
+    viewMode: 'staff',
+    bpm: 148,
+    currentDuration: 8,
+    currentDotted: true,
+    currentSharp: true,
+    mode: 'practice',
+    chordInputMode: true,
+    showLatin: false,
+    kbLayout: 'custom',
+    kbOctave: 3,
+    showOctave3: true,
+    showOctave7: true,
+    customKeyMap: customMap,
+    staffViewMode: 'score',
+    highlightActiveTrack: false,
+    dimOtherTracks: false,
+    showStaffLabels: false,
+    tracks: [
+      {
+        id: 's_1',
+        templateId: 'soprano',
+        name: 'Голос1',
+        slug: 'Lead',
+        clef: 'treble',
+        defaultDuration: 8,
+        defaultOctave: 5,
+        waveform: 'triangle',
+        volume: 0.72,
+        muted: false,
+        solo: true,
+        notes: [{ pitch: 'c', octave: 5, duration: 4, dotted: false }]
+      },
+      {
+        id: 'b_2',
+        templateId: 'bass',
+        name: 'БасПро',
+        slug: 'BassPro',
+        clef: 'bass',
+        defaultDuration: 2,
+        defaultOctave: 3,
+        waveform: 'square',
+        volume: 0.55,
+        muted: true,
+        solo: false,
+        notes: [{ pitch: 'c', octave: 3, duration: 2, dotted: false }]
+      }
+    ]
+  };
+
+  const json = core.serializeSettingsExport(fullState, '2026-12-08T10:00:00.000Z');
+  const rawObj = JSON.parse(json);
+
+  assert.equal(rawObj.format, core.SETTINGS_SCHEMA_FORMAT);
+  assert.equal(rawObj.version, core.SETTINGS_SCHEMA_VERSION);
+  assert.equal(rawObj.exportedAt, '2026-12-08T10:00:00.000Z');
+  assert.equal(rawObj.settings.name, undefined);
+  assert.equal(rawObj.settings.tracks, undefined);
+  assert.equal(json.includes('SecretSongTitle'), false);
+
+  const imported = core.parseSettingsImport(json);
+  assert.deepEqual(plain(imported.settings), plain(rawObj.settings));
+  assert.equal(imported.settings.kbLayout, 'custom');
+  assert.equal(imported.settings.customKeyMap.Numpad9.label, 'N9');
+  assert.equal(imported.settings.trackSettings.length, 2);
+  assert.equal(imported.settings.trackSettings[1].clef, 'bass');
+  assert.equal(imported.settings.trackSettings[1].muted, true);
+});
+
+test('parseSettingsImport підтримує частковий JSON, клампить значення та відхиляє некоректний ввід', () => {
+  const partial = core.parseSettingsImport(JSON.stringify({
+    bpm: 999,
+    kbOctave: 1,
+    kbLayout: 'single',
+    trackSettings: [{ volume: 2.5, defaultOctave: 9, defaultDuration: 16 }]
+  }));
+
+  assert.equal(partial.settings.bpm, 300);
+  assert.equal(partial.settings.kbOctave, 3);
+  assert.equal(partial.settings.kbLayout, 'single');
+  assert.equal(partial.settings.trackSettings[0].volume, 1);
+  assert.equal(partial.settings.trackSettings[0].defaultOctave, 7);
+  assert.equal(partial.settings.trackSettings[0].defaultDuration, 16);
+  assert.equal(partial.settings.showLatin, undefined);
+
+  assert.throws(() => core.parseSettingsImport(''));
+  assert.throws(() => core.parseSettingsImport('{broken'));
+  assert.throws(() => core.parseSettingsImport('[]'));
+  assert.throws(() => core.parseSettingsImport(JSON.stringify({ format: 'other-app', settings: { bpm: 120 } })));
+  assert.throws(() => core.parseSettingsImport(JSON.stringify({ unknownField: 123 })));
 });

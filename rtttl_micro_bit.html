@@ -140,6 +140,31 @@
       white-space: nowrap;
     }
 
+    .btn-header-settings {
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(15, 23, 42, 0.24);
+      color: #ffffff;
+      padding: 6px 12px;
+      font-family: var(--font-sans);
+      font-size: 0.83rem;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn-header-settings:hover {
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    .btn-header-settings.active {
+      background: #ffffff;
+      color: #1e3a8a;
+      border-color: #ffffff;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18);
+    }
+
     .section-title {
       font-size: 1rem;
       font-weight: 700;
@@ -312,6 +337,18 @@
     .btn-chord-active:hover:not(:disabled) {
       background: #0f766e;
       border-color: #0f766e;
+    }
+
+    .btn-bind-active {
+      background: #7c3aed;
+      color: #ffffff;
+      border-color: #7c3aed;
+      box-shadow: 0 2px 6px rgba(124, 58, 237, 0.3);
+    }
+
+    .btn-bind-active:hover:not(:disabled) {
+      background: #6d28d9;
+      border-color: #6d28d9;
     }
 
     .btn-sm {
@@ -751,6 +788,47 @@
       color: #e0f2fe;
     }
 
+    .kb-hint.kb-hint-custom {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .key-black .kb-hint.kb-hint-custom {
+      background: rgba(245, 158, 11, 0.48);
+      color: #fef3c7;
+    }
+
+    .piano-keyboard.bind-mode .key-white:hover {
+      background: linear-gradient(to bottom, #f5f3ff 0%, #ddd6fe 100%);
+    }
+
+    .piano-keyboard.bind-mode .key-black:hover {
+      background: linear-gradient(to bottom, #6d28d9 0%, #4c1d95 100%);
+    }
+
+    @keyframes bindPulse {
+      0%, 100% {
+        box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.45), 0 0 12px rgba(245, 158, 11, 0.45);
+      }
+      50% {
+        box-shadow: 0 0 0 5px rgba(124, 58, 237, 0.7), 0 0 18px rgba(245, 158, 11, 0.65);
+      }
+    }
+
+    .key-white.binding-target {
+      border: 2.5px solid #7c3aed;
+      background: linear-gradient(to bottom, #fef3c7 0%, #ddd6fe 100%);
+      animation: bindPulse 1.15s ease-in-out infinite;
+      z-index: 3;
+    }
+
+    .key-black.binding-target {
+      border: 2.5px solid #fbbf24;
+      background: linear-gradient(to bottom, #7c3aed 0%, #5b21b6 100%);
+      animation: bindPulse 1.15s ease-in-out infinite;
+      z-index: 4;
+    }
+
     .piano-kb-legend {
       font-size: 0.82rem;
       color: var(--text-muted);
@@ -783,6 +861,11 @@
     .hand-pill.right {
       background: #e0f2fe;
       color: #0369a1;
+    }
+
+    .hand-pill.custom {
+      background: #fef3c7;
+      color: #92400e;
     }
 
     .chord-builder-bar {
@@ -837,6 +920,76 @@
       flex-wrap: wrap;
       align-items: center;
       gap: 6px;
+    }
+
+    .keybind-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+      padding: 10px 12px;
+      background: #f5f3ff;
+      border: 1.5px solid #c4b5fd;
+      border-radius: var(--radius-sm);
+    }
+
+    .keybind-info {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.86rem;
+      color: #4c1d95;
+    }
+
+    .keybind-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .settings-export-panel {
+      margin-top: 14px;
+      padding: 14px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+
+    .settings-export-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .settings-export-hint {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .settings-json-textarea {
+      width: 100%;
+      min-height: 140px;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      line-height: 1.4;
+      resize: vertical;
+      background: #ffffff;
+    }
+
+    .settings-export-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
     }
 
     /* ==========================================================================
@@ -1228,14 +1381,21 @@
           <button type="button" class="btn-view" id="btnViewStaff">🎼 Нотний стан</button>
           <button type="button" class="btn-view active" id="btnViewBoth">🎹 + 🎼 Обидва</button>
         </div>
+        <button type="button" class="btn-header-settings" id="btnToggleSettingsPanel" title="Експорт та імпорт усіх налаштувань редактора">⚙ Налаштування / Експорт</button>
         <div class="offline-pill">Працює офлайн</div>
       </div>
     </header>
 
     <!-- 1. НАЛАШТУВАННЯ МЕЛОДІЇ (RTTTL HEADER) -->
-    <section class="card">
+    <section class="card" id="settingsSection">
       <div class="section-title">
-        <span>1. Налаштування мелодії (спільний темп та заголовок RTTTL)</span>
+        <span>1. Налаштування мелодії та редактора (заголовок RTTTL і профіль)</span>
+        <div class="btn-group">
+          <button type="button" class="btn btn-sm" id="btnExportSettingsFile" title="Зберегти всі налаштування редактора та розкладку клавіш у JSON-файл">⬇ Експорт налаштувань (.json)</button>
+          <button type="button" class="btn btn-sm" id="btnCopySettingsJson" title="Скопіювати всі налаштування в JSON у буфер обміну">📋 Копіювати JSON</button>
+          <button type="button" class="btn btn-sm" id="btnImportSettingsFile" title="Завантажити налаштування з файлу .json">⬆ Імпорт (.json)</button>
+          <button type="button" class="btn btn-sm" id="btnOpenSettingsJsonPanel" title="Показати або приховати JSON усіх налаштувань">⚙ JSON / Скинути</button>
+        </div>
       </div>
       <div class="grid-settings">
         <div class="field">
@@ -1290,6 +1450,27 @@
               <option value="ode4">Ода до радості (4 голоси SATB)</option>
             </optgroup>
           </select>
+        </div>
+      </div>
+
+      <input type="file" id="settingsFileInput" accept=".json,application/json" style="position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;">
+
+      <div class="settings-export-panel hidden" id="settingsJsonPanel">
+        <div class="settings-export-head">
+          <strong>Експорт та імпорт усіх налаштувань редактора (JSON)</strong>
+          <span class="settings-export-hint" style="margin-bottom:0;">Автоматично зберігається в браузері (localStorage)</span>
+        </div>
+        <p class="settings-export-hint">
+          Містить усі параметри інтерфейсу, розкладку клавіатури (зокрема власні клавіші), показані октави, темп, режим нотного стану та параметри треків (без нот мелодії).
+        </p>
+        <textarea id="settingsJsonTextarea" class="settings-json-textarea" spellcheck="false" placeholder='{"format":"rtttl-piano-settings","version":1,"settings":{...}}'></textarea>
+        <div class="settings-export-actions">
+          <button type="button" class="btn btn-primary btn-sm" id="btnDownloadSettingsJson">⬇ Завантажити .json</button>
+          <button type="button" class="btn btn-sm" id="btnCopySettingsJsonPanel">📋 Копіювати JSON</button>
+          <button type="button" class="btn btn-success btn-sm" id="btnApplySettingsJson">✓ Застосувати JSON</button>
+          <button type="button" class="btn btn-sm" id="btnPickSettingsFile">📂 Імпорт із файлу</button>
+          <button type="button" class="btn btn-danger btn-sm" id="btnResetSettings">↺ Скинути за замовчуванням</button>
+          <span id="settingsStatusMsg" class="status-msg"></span>
         </div>
       </div>
     </section>
@@ -1390,10 +1571,12 @@
           <label style="font-size: 0.84rem; font-weight: 600; color: var(--text-muted);">
             Розкладка:
             <select id="kbLayoutSelect" style="padding: 4px 8px; margin-left: 4px;">
-              <option value="two_hands" selected>2 руки (Z–M + Q–I)</option>
-              <option value="single">1 рука (A–K)</option>
+              <option value="two_hands" selected>Нова — 2 руки (Z–M + Q–I)</option>
+              <option value="single">Стара — 1 рука (A–K)</option>
+              <option value="custom">Своя — призначити клавіші</option>
             </select>
           </label>
+          <button type="button" class="btn btn-sm" id="btnKeyBindMode" title="Натисніть, щоб самостійно призначити клавіші ПК на ноти піаніно">⌨️ Призначити клавіші</button>
           <label style="font-size: 0.84rem; font-weight: 600; color: var(--text-muted);">
             Базова октава (ПК):
             <select id="kbOctaveSelect" style="padding: 4px 8px; margin-left: 4px;">
@@ -1410,6 +1593,20 @@
       </div>
 
       <div class="piano-kb-legend" id="pianoKbLegend"></div>
+
+      <div class="keybind-bar hidden" id="keyBindBar">
+        <div class="keybind-info">
+          <strong id="keyBindTitle">Режим призначення клавіш (0):</strong>
+          <span id="keyBindPrompt">Клікніть по клавіші піаніно нижче, щоб призначити їй клавішу на клавіатурі ПК.</span>
+        </div>
+        <div class="keybind-actions">
+          <button type="button" class="btn btn-xs" id="btnKeyBindCopyOld" title="Скопіювати стару розкладку (A–K) у свою для подальшого редагування">Заповнити зі Старої (A–K)</button>
+          <button type="button" class="btn btn-xs" id="btnKeyBindCopyNew" title="Скопіювати нову розкладку (2 руки) у свою для подальшого редагування">Заповнити з Нової (2 руки)</button>
+          <button type="button" class="btn btn-xs" id="btnKeyBindUnbind" disabled>Прибрати з ноти</button>
+          <button type="button" class="btn btn-xs" id="btnKeyBindClear">Очистити всі</button>
+          <button type="button" class="btn btn-success btn-xs" id="btnKeyBindDone">✓ Готово</button>
+        </div>
+      </div>
 
       <div class="chord-builder-bar hidden" id="chordBuilderBar">
         <div class="chord-builder-info">
@@ -1531,9 +1728,9 @@
         <div class="help-box">
           <h3>Гарячі клавіші та гра двома руками</h3>
           <ul>
-            <li><strong>2 руки (2 октави):</strong> ліва рука — білі <span class="code-inline">Z X C V B N M</span> (чорні <span class="code-inline">S D G H J</span>); права рука — білі <span class="code-inline">Q W E R T Y U</span> + <span class="code-inline">I O P</span> (чорні <span class="code-inline">2 3 5 6 7</span> + <span class="code-inline">9 0</span>).</li>
+            <li><strong>Розкладки клавіатури (Нова / Стара / Своя):</strong> <strong>Нова (2 руки)</strong> — ліва рука <span class="code-inline">Z–M</span> (дієзи <span class="code-inline">S D G H J</span>), права рука <span class="code-inline">Q–U</span> + <span class="code-inline">I O P</span> (дієзи <span class="code-inline">2 3 5 6 7</span> + <span class="code-inline">9 0</span>). <strong>Стара (1 рука)</strong> — класична <span class="code-inline">A–K</span>. <strong>Своя</strong> — натисніть <strong>«⌨️ Призначити клавіші»</strong>, оберіть ноту піаніно й натисніть потрібну клавішу ПК.</li>
             <li><strong>Акорди одночасно:</strong> натисніть 2–4 клавіші разом (наприклад, «через одну клавішу» <span class="code-inline">Z+C+B</span> чи <span class="code-inline">Q+E+T</span>) або торкніться клавіш двома руками на сенсорному екрані — ноти автоматично розкладуться по треках.</li>
-            <li><strong>Мишкою акорди:</strong> кнопка <strong>«🎹 Акорд (до 4 нот)»</strong> або <span class="code-inline">Shift</span> + клік (<span class="code-inline">Enter</span> — додати, <span class="code-inline">Esc</span> — очистити). Класичну розкладку <span class="code-inline">A–K</span> можна увімкнути в полі «Розкладка».</li>
+            <li><strong>Мишкою акорди та експорт налаштувань:</strong> кнопка <strong>«🎹 Акорд (до 4 нот)»</strong> або <span class="code-inline">Shift</span> + клік (<span class="code-inline">Enter</span> — додати, <span class="code-inline">Esc</span> — очистити). Усі налаштування (розкладку, власні клавіші, вигляд, темп і параметри треків) можна експортувати та імпортувати у форматі <span class="code-inline">.json</span> вгорі сторінки.</li>
             <li><span class="code-inline">↑</span> / <span class="code-inline">↓</span> — зсув вибраної ноти на півтон; <span class="code-inline">Backspace</span> — видалити / крок назад; <span class="code-inline">Пробіл</span> — грати / стоп.</li>
           </ul>
         </div>
@@ -2032,11 +2229,194 @@
       'KeyP':   { pitch: 'e',  octOffset: 2, label: 'P', hand: 'right' }
     };
 
-    function getKeyboardLayoutMap(layoutMode) {
-      return layoutMode === 'single' ? KB_LAYOUT_SINGLE : KB_LAYOUT_TWO_HANDS;
+    const VALID_KB_LAYOUTS = ['two_hands', 'single', 'custom'];
+    const VALID_VIEW_MODES = ['piano', 'staff', 'both'];
+    const VALID_STAFF_VIEW_MODES = ['active', 'score'];
+    const VALID_APP_MODES = ['record', 'practice'];
+    const VALID_WAVEFORMS = ['square', 'triangle'];
+    const VALID_CLEFS = ['treble', 'bass'];
+    const SETTINGS_SCHEMA_FORMAT = 'rtttl-piano-settings';
+    const SETTINGS_SCHEMA_VERSION = 1;
+
+    const BINDABLE_KEY_LABELS = (() => {
+      const map = {
+        Backquote: '~',
+        Minus: '-',
+        Equal: '=',
+        BracketLeft: '[',
+        BracketRight: ']',
+        Backslash: '\\',
+        IntlBackslash: '\\',
+        Semicolon: ';',
+        Quote: "'",
+        Comma: ',',
+        Period: '.',
+        Slash: '/',
+        NumpadDecimal: 'N.',
+        NumpadAdd: 'N+',
+        NumpadSubtract: 'N-',
+        NumpadMultiply: 'N*',
+        NumpadDivide: 'N/'
+      };
+      for (let i = 65; i <= 90; i++) {
+        const ch = String.fromCharCode(i);
+        map['Key' + ch] = ch;
+      }
+      for (let d = 0; d <= 9; d++) {
+        map['Digit' + d] = String(d);
+        map['Numpad' + d] = 'N' + d;
+      }
+      return map;
+    })();
+
+    function isBindableKeyCode(code) {
+      return typeof code === 'string' && Object.prototype.hasOwnProperty.call(BINDABLE_KEY_LABELS, code);
     }
 
-    function resolveKeyboardNote(code, layoutMode, baseOctave) {
+    function formatKeyCodeLabel(code) {
+      if (isBindableKeyCode(code)) return BINDABLE_KEY_LABELS[code];
+      return String(code || '').replace(/[^a-zA-Z0-9_+-]/g, '').slice(0, 8);
+    }
+
+    function sanitizeCustomKeyMap(rawMap) {
+      const clean = {};
+      if (!rawMap || typeof rawMap !== 'object' || Array.isArray(rawMap)) return clean;
+      const usedNotes = new Set();
+      Object.entries(rawMap).forEach(([code, entry]) => {
+        if (!isBindableKeyCode(code)) return;
+        if (!entry || typeof entry !== 'object') return;
+        const pitch = entry.pitch;
+        if (!pitch || pitch === 'p' || !NOTE_MAP[pitch]) return;
+        const rawOct = Number(entry.octave);
+        if (!Number.isFinite(rawOct)) return;
+        const octave = clampOctave(Math.round(rawOct));
+        const noteKey = `${pitch}:${octave}`;
+        if (usedNotes.has(noteKey)) return;
+        usedNotes.add(noteKey);
+        const hand = (entry.hand === 'left' || entry.hand === 'right' || entry.hand === 'custom')
+          ? entry.hand
+          : 'custom';
+        clean[code] = {
+          pitch: pitch,
+          octave: octave,
+          label: formatKeyCodeLabel(code),
+          hand: hand
+        };
+      });
+      return clean;
+    }
+
+    function materializeLayoutToCustomMap(sourceLayoutMode, baseOctave) {
+      const src = sourceLayoutMode === 'single' ? KB_LAYOUT_SINGLE : KB_LAYOUT_TWO_HANDS;
+      const base = clampOctave(Math.round(Number(baseOctave) || 4));
+      const out = {};
+      Object.entries(src).forEach(([code, entry]) => {
+        const oct = base + entry.octOffset;
+        if (oct < MIN_OCTAVE || oct > MAX_OCTAVE) return;
+        out[code] = {
+          pitch: entry.pitch,
+          octave: oct,
+          label: formatKeyCodeLabel(code),
+          hand: entry.hand || 'custom'
+        };
+      });
+      return sanitizeCustomKeyMap(out);
+    }
+
+    function setCustomKeyBinding(customMap, code, pitch, octave, hand = 'custom') {
+      const baseMap = sanitizeCustomKeyMap(customMap);
+      if (!isBindableKeyCode(code)) {
+        return { ok: false, map: baseMap, error: 'Клавіша зарезервована або не підтримується.' };
+      }
+      if (!pitch || pitch === 'p' || !NOTE_MAP[pitch]) {
+        return { ok: false, map: baseMap, error: 'Некоректна нота.' };
+      }
+      const safeOct = clampOctave(Math.round(Number(octave) || 5));
+      let movedFromNote = null;
+      if (baseMap[code] && (baseMap[code].pitch !== pitch || baseMap[code].octave !== safeOct)) {
+        movedFromNote = { pitch: baseMap[code].pitch, octave: baseMap[code].octave };
+      }
+      let replacedCode = null;
+      const next = {};
+      Object.entries(baseMap).forEach(([k, v]) => {
+        if (k === code) return;
+        if (v.pitch === pitch && v.octave === safeOct) {
+          replacedCode = k;
+          return;
+        }
+        next[k] = v;
+      });
+      const safeHand = (hand === 'left' || hand === 'right') ? hand : 'custom';
+      next[code] = {
+        pitch: pitch,
+        octave: safeOct,
+        label: formatKeyCodeLabel(code),
+        hand: safeHand
+      };
+      return {
+        ok: true,
+        map: next,
+        replacedCode: replacedCode,
+        movedFromNote: movedFromNote
+      };
+    }
+
+    function removeCustomKeyBindingForNote(customMap, pitch, octave) {
+      const baseMap = sanitizeCustomKeyMap(customMap);
+      const safeOct = clampOctave(Math.round(Number(octave) || 5));
+      let removedCode = null;
+      const next = {};
+      Object.entries(baseMap).forEach(([k, v]) => {
+        if (v.pitch === pitch && v.octave === safeOct) {
+          removedCode = k;
+          return;
+        }
+        next[k] = v;
+      });
+      return { map: next, removedCode: removedCode };
+    }
+
+    function findBoundCodeForNote(customMap, pitch, octave) {
+      const baseMap = sanitizeCustomKeyMap(customMap);
+      const safeOct = clampOctave(Math.round(Number(octave) || 5));
+      for (const [code, entry] of Object.entries(baseMap)) {
+        if (entry.pitch === pitch && entry.octave === safeOct) {
+          return { code: code, entry: entry };
+        }
+      }
+      return null;
+    }
+
+    function getCustomKeyMapOctaves(customKeyMap) {
+      const clean = sanitizeCustomKeyMap(customKeyMap);
+      const values = Object.values(clean);
+      return {
+        hasOct3: values.some(e => e.octave === 3),
+        hasOct7: values.some(e => e.octave === 7),
+        count: values.length
+      };
+    }
+
+    function getKeyboardLayoutMap(layoutMode, customKeyMap = null) {
+      if (layoutMode === 'single') return KB_LAYOUT_SINGLE;
+      if (layoutMode === 'custom') return sanitizeCustomKeyMap(customKeyMap);
+      return KB_LAYOUT_TWO_HANDS;
+    }
+
+    function resolveKeyboardNote(code, layoutMode, baseOctave, customKeyMap = null) {
+      if (layoutMode === 'custom') {
+        if (!customKeyMap || !isBindableKeyCode(code)) return null;
+        const entry = customKeyMap[code];
+        if (!entry || !entry.pitch || entry.pitch === 'p' || !NOTE_MAP[entry.pitch]) return null;
+        const octave = Number(entry.octave);
+        if (!Number.isFinite(octave) || octave < MIN_OCTAVE || octave > MAX_OCTAVE) return null;
+        return {
+          pitch: entry.pitch,
+          octave: octave,
+          label: formatKeyCodeLabel(code),
+          hand: entry.hand || 'custom'
+        };
+      }
       const map = getKeyboardLayoutMap(layoutMode);
       const entry = map[code];
       if (!entry) return null;
@@ -2050,7 +2430,18 @@
       };
     }
 
-    function buildPianoKeyHints(layoutMode, baseOctave) {
+    function buildPianoKeyHints(layoutMode, baseOctave, customKeyMap = null) {
+      if (layoutMode === 'custom') {
+        const map = sanitizeCustomKeyMap(customKeyMap);
+        const hints = {};
+        Object.values(map).forEach(entry => {
+          const key = `${entry.pitch}:${entry.octave}`;
+          if (!hints[key]) {
+            hints[key] = { label: entry.label, hand: entry.hand || 'custom' };
+          }
+        });
+        return hints;
+      }
       const map = getKeyboardLayoutMap(layoutMode);
       const hints = {};
       Object.values(map).forEach(entry => {
@@ -2223,6 +2614,243 @@
       };
     }
 
+    function getDefaultAppSettings() {
+      const firstTpl = VOICE_TEMPLATES[0];
+      return {
+        viewMode: 'both',
+        bpm: 120,
+        currentDuration: 4,
+        currentDotted: false,
+        currentSharp: false,
+        mode: 'record',
+        chordInputMode: false,
+        showLatin: true,
+        kbLayout: 'two_hands',
+        kbOctave: 4,
+        showOctave3: false,
+        showOctave7: false,
+        customKeyMap: {},
+        staffViewMode: 'active',
+        highlightActiveTrack: true,
+        dimOtherTracks: true,
+        showStaffLabels: true,
+        trackSettings: [{
+          templateId: firstTpl.id,
+          name: firstTpl.name,
+          slug: firstTpl.slug,
+          clef: firstTpl.clef,
+          defaultDuration: 4,
+          defaultOctave: firstTpl.defaultOctave,
+          waveform: firstTpl.waveform,
+          volume: firstTpl.volume,
+          muted: false,
+          solo: false
+        }]
+      };
+    }
+
+    function sanitizeTrackSettingsList(rawList) {
+      if (!Array.isArray(rawList)) return [];
+      return rawList.slice(0, MAX_TRACKS).map((raw, idx) => {
+        const item = (raw && typeof raw === 'object') ? raw : {};
+        let tpl = VOICE_TEMPLATES.find(v => v.id === item.templateId);
+        if (!tpl) tpl = VOICE_TEMPLATES[idx % VOICE_TEMPLATES.length];
+        const rawName = typeof item.name === 'string' ? item.name.trim().slice(0, 18) : '';
+        const name = rawName || tpl.name;
+        const slug = sanitizeRtttlName(item.slug || tpl.slug);
+        const clef = VALID_CLEFS.includes(item.clef) ? item.clef : tpl.clef;
+        const rawDur = parseInt(item.defaultDuration, 10);
+        const defaultDuration = VALID_DURATIONS.includes(rawDur) ? rawDur : 4;
+        const rawOct = parseInt(item.defaultOctave, 10);
+        const defaultOctave = !isNaN(rawOct) ? clampOctave(rawOct) : tpl.defaultOctave;
+        const waveform = VALID_WAVEFORMS.includes(item.waveform) ? item.waveform : tpl.waveform;
+        const rawVol = Number(item.volume);
+        const clampedVol = Number.isFinite(rawVol) ? Math.min(1, Math.max(0, rawVol)) : tpl.volume;
+        const volume = Math.round(clampedVol * 100) / 100;
+        return {
+          templateId: tpl.id,
+          name: name,
+          slug: slug,
+          clef: clef,
+          defaultDuration: defaultDuration,
+          defaultOctave: defaultOctave,
+          waveform: waveform,
+          volume: volume,
+          muted: Boolean(item.muted),
+          solo: Boolean(item.solo)
+        };
+      });
+    }
+
+    function extractSettingsFromState(appState) {
+      const def = getDefaultAppSettings();
+      const src = (appState && typeof appState === 'object') ? appState : {};
+      const rawDur = parseInt(src.currentDuration, 10);
+      const rawKbOct = parseInt(src.kbOctave, 10);
+      const rawTracks = Array.isArray(src.trackSettings)
+        ? src.trackSettings
+        : (Array.isArray(src.tracks) ? src.tracks : def.trackSettings);
+      const sanitizedTracks = sanitizeTrackSettingsList(rawTracks);
+
+      return {
+        viewMode: VALID_VIEW_MODES.includes(src.viewMode) ? src.viewMode : def.viewMode,
+        bpm: src.bpm !== undefined ? clampBpm(src.bpm) : def.bpm,
+        currentDuration: VALID_DURATIONS.includes(rawDur) ? rawDur : def.currentDuration,
+        currentDotted: src.currentDotted !== undefined ? Boolean(src.currentDotted) : def.currentDotted,
+        currentSharp: src.currentSharp !== undefined ? Boolean(src.currentSharp) : def.currentSharp,
+        mode: VALID_APP_MODES.includes(src.mode) ? src.mode : def.mode,
+        chordInputMode: src.chordInputMode !== undefined ? Boolean(src.chordInputMode) : def.chordInputMode,
+        showLatin: src.showLatin !== undefined ? Boolean(src.showLatin) : def.showLatin,
+        kbLayout: VALID_KB_LAYOUTS.includes(src.kbLayout) ? src.kbLayout : def.kbLayout,
+        kbOctave: !isNaN(rawKbOct) ? clampOctave(rawKbOct) : def.kbOctave,
+        showOctave3: src.showOctave3 !== undefined ? Boolean(src.showOctave3) : def.showOctave3,
+        showOctave7: src.showOctave7 !== undefined ? Boolean(src.showOctave7) : def.showOctave7,
+        customKeyMap: sanitizeCustomKeyMap(src.customKeyMap),
+        staffViewMode: VALID_STAFF_VIEW_MODES.includes(src.staffViewMode) ? src.staffViewMode : def.staffViewMode,
+        highlightActiveTrack: src.highlightActiveTrack !== undefined ? Boolean(src.highlightActiveTrack) : def.highlightActiveTrack,
+        dimOtherTracks: src.dimOtherTracks !== undefined ? Boolean(src.dimOtherTracks) : def.dimOtherTracks,
+        showStaffLabels: src.showStaffLabels !== undefined ? Boolean(src.showStaffLabels) : def.showStaffLabels,
+        trackSettings: sanitizedTracks.length > 0 ? sanitizedTracks : def.trackSettings
+      };
+    }
+
+    function serializeSettingsExport(appState, exportedAt = null) {
+      const payload = {
+        format: SETTINGS_SCHEMA_FORMAT,
+        version: SETTINGS_SCHEMA_VERSION,
+        exportedAt: exportedAt || new Date().toISOString(),
+        settings: extractSettingsFromState(appState)
+      };
+      return JSON.stringify(payload, null, 2);
+    }
+
+    const KNOWN_SETTINGS_KEYS = [
+      'viewMode', 'bpm', 'currentDuration', 'currentDotted', 'currentSharp',
+      'mode', 'chordInputMode', 'showLatin', 'kbLayout', 'kbOctave',
+      'showOctave3', 'showOctave7', 'customKeyMap', 'staffViewMode',
+      'highlightActiveTrack', 'dimOtherTracks', 'showStaffLabels', 'trackSettings'
+    ];
+
+    function parseSettingsImport(jsonText) {
+      const text = String(jsonText || '').trim();
+      if (!text) {
+        throw new Error('Поле налаштувань JSON порожнє.');
+      }
+      let parsed;
+      try {
+        parsed = JSON.parse(text);
+      } catch (err) {
+        throw new Error('Некоректний формат JSON. Перевірте синтаксис.');
+      }
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+        throw new Error('Очікувався JSON-об’єкт із налаштуваннями.');
+      }
+      if (parsed.format !== undefined && parsed.format !== SETTINGS_SCHEMA_FORMAT) {
+        throw new Error(`Невідомий формат файлу налаштувань: "${String(parsed.format)}".`);
+      }
+      const rawSettings = (parsed.settings && typeof parsed.settings === 'object' && !Array.isArray(parsed.settings))
+        ? parsed.settings
+        : parsed;
+
+      const presentKeys = KNOWN_SETTINGS_KEYS.filter(k => Object.prototype.hasOwnProperty.call(rawSettings, k));
+      if (presentKeys.length === 0) {
+        throw new Error('У JSON не знайдено жодного параметра налаштувань редактора.');
+      }
+
+      const normalized = {};
+      const appliedKeys = [];
+
+      if (Object.prototype.hasOwnProperty.call(rawSettings, 'viewMode') && VALID_VIEW_MODES.includes(rawSettings.viewMode)) {
+        normalized.viewMode = rawSettings.viewMode;
+        appliedKeys.push('viewMode');
+      }
+      if (Object.prototype.hasOwnProperty.call(rawSettings, 'bpm')) {
+        normalized.bpm = clampBpm(rawSettings.bpm);
+        appliedKeys.push('bpm');
+      }
+      if (Object.prototype.hasOwnProperty.call(rawSettings, 'currentDuration')) {
+        const d = parseInt(rawSettings.currentDuration, 10);
+        if (VALID_DURATIONS.includes(d)) {
+          normalized.currentDuration = d;
+          appliedKeys.push('currentDuration');
+        }
+      }
+      if (Object.prototype.hasOwnProperty.call(rawSettings, 'currentDotted')) {
+        normalized.currentDotted = Boolean(rawSettings.currentDotted);
+        appliedKeys.push('currentDotted');
+      }
+      if (Object.prototype.hasOwnProperty.call(rawSettings, 'currentSharp')) {
+        normalized.currentSharp = Boolean(rawSettings.currentSharp);
+        appliedKeys.push('currentSharp');
+      }
+      if (Object.prototype.hasOwnProperty.call(rawSettings, 'mode') && VALID_APP_MODES.includes(rawSettings.mode)) {
+        normalized.mode = rawSettings.mode;
+        appliedKeys.push('mode');
+      }
+      if (Object.prototype.hasOwnProperty.call(rawSettings, 'chordInputMode')) {
+        normalized.chordInputMode = Boolean(rawSettings.chordInputMode);
+        appliedKeys.push('chordInputMode');
+      }
+      if (Object.prototype.hasOwnProperty.call(rawSettings, 'showLatin')) {
+        normalized.showLatin = Boolean(rawSettings.showLatin);
+        appliedKeys.push('showLatin');
+      }
+      if (Object.prototype.hasOwnProperty.call(rawSettings, 'kbLayout') && VALID_KB_LAYOUTS.includes(rawSettings.kbLayout)) {
+        normalized.kbLayout = rawSettings.kbLayout;
+        appliedKeys.push('kbLayout');
+      }
+      if (Object.prototype.hasOwnProperty.call(rawSettings, 'kbOctave')) {
+        const oct = parseInt(rawSettings.kbOctave, 10);
+        if (!isNaN(oct)) {
+          normalized.kbOctave = clampOctave(oct);
+          appliedKeys.push('kbOctave');
+        }
+      }
+      if (Object.prototype.hasOwnProperty.call(rawSettings, 'showOctave3')) {
+        normalized.showOctave3 = Boolean(rawSettings.showOctave3);
+        appliedKeys.push('showOctave3');
+      }
+      if (Object.prototype.hasOwnProperty.call(rawSettings, 'showOctave7')) {
+        normalized.showOctave7 = Boolean(rawSettings.showOctave7);
+        appliedKeys.push('showOctave7');
+      }
+      if (Object.prototype.hasOwnProperty.call(rawSettings, 'customKeyMap')) {
+        normalized.customKeyMap = sanitizeCustomKeyMap(rawSettings.customKeyMap);
+        appliedKeys.push('customKeyMap');
+      }
+      if (Object.prototype.hasOwnProperty.call(rawSettings, 'staffViewMode') && VALID_STAFF_VIEW_MODES.includes(rawSettings.staffViewMode)) {
+        normalized.staffViewMode = rawSettings.staffViewMode;
+        appliedKeys.push('staffViewMode');
+      }
+      if (Object.prototype.hasOwnProperty.call(rawSettings, 'highlightActiveTrack')) {
+        normalized.highlightActiveTrack = Boolean(rawSettings.highlightActiveTrack);
+        appliedKeys.push('highlightActiveTrack');
+      }
+      if (Object.prototype.hasOwnProperty.call(rawSettings, 'dimOtherTracks')) {
+        normalized.dimOtherTracks = Boolean(rawSettings.dimOtherTracks);
+        appliedKeys.push('dimOtherTracks');
+      }
+      if (Object.prototype.hasOwnProperty.call(rawSettings, 'showStaffLabels')) {
+        normalized.showStaffLabels = Boolean(rawSettings.showStaffLabels);
+        appliedKeys.push('showStaffLabels');
+      }
+      if (Object.prototype.hasOwnProperty.call(rawSettings, 'trackSettings') && Array.isArray(rawSettings.trackSettings)) {
+        normalized.trackSettings = sanitizeTrackSettingsList(rawSettings.trackSettings);
+        appliedKeys.push('trackSettings');
+      }
+
+      if (appliedKeys.length === 0) {
+        throw new Error('Жодне зі знайдених налаштувань не має допустимого значення.');
+      }
+
+      return {
+        format: SETTINGS_SCHEMA_FORMAT,
+        version: typeof parsed.version === 'number' ? parsed.version : SETTINGS_SCHEMA_VERSION,
+        settings: normalized,
+        appliedKeys: appliedKeys
+      };
+    }
+
     /* === CORE_LOGIC_END === */
 
     /* ==========================================================================
@@ -2267,8 +2895,12 @@
       showLatin: true,
       showOctave3: false,
       showOctave7: false,
-      kbLayout: 'two_hands',    // 'two_hands' | 'single'
+      kbLayout: 'two_hands',    // 'two_hands' | 'single' | 'custom'
       kbOctave: 4,
+      customKeyMap: {},         // { [code]: { pitch, octave, label, hand } }
+      keyBindMode: false,
+      bindingTarget: null,      // { pitch, octave } | null
+      settingsPanelOpen: false,
       chordInputMode: false,
       stagedChord: [],          // [{ pitch, octave }]
       selectedIndex: -1,
@@ -2398,6 +3030,21 @@
       btnViewPiano: document.getElementById('btnViewPiano'),
       btnViewStaff: document.getElementById('btnViewStaff'),
       btnViewBoth: document.getElementById('btnViewBoth'),
+      btnToggleSettingsPanel: document.getElementById('btnToggleSettingsPanel'),
+      settingsSection: document.getElementById('settingsSection'),
+      btnExportSettingsFile: document.getElementById('btnExportSettingsFile'),
+      btnCopySettingsJson: document.getElementById('btnCopySettingsJson'),
+      btnImportSettingsFile: document.getElementById('btnImportSettingsFile'),
+      btnOpenSettingsJsonPanel: document.getElementById('btnOpenSettingsJsonPanel'),
+      settingsFileInput: document.getElementById('settingsFileInput'),
+      settingsJsonPanel: document.getElementById('settingsJsonPanel'),
+      settingsJsonTextarea: document.getElementById('settingsJsonTextarea'),
+      btnDownloadSettingsJson: document.getElementById('btnDownloadSettingsJson'),
+      btnCopySettingsJsonPanel: document.getElementById('btnCopySettingsJsonPanel'),
+      btnApplySettingsJson: document.getElementById('btnApplySettingsJson'),
+      btnPickSettingsFile: document.getElementById('btnPickSettingsFile'),
+      btnResetSettings: document.getElementById('btnResetSettings'),
+      settingsStatusMsg: document.getElementById('settingsStatusMsg'),
       melodyName: document.getElementById('melodyName'),
       bpmRange: document.getElementById('bpmRange'),
       bpmNumber: document.getElementById('bpmNumber'),
@@ -2420,10 +3067,19 @@
       chkShowLatin: document.getElementById('chkShowLatin'),
       pianoSection: document.getElementById('pianoSection'),
       kbLayoutSelect: document.getElementById('kbLayoutSelect'),
+      btnKeyBindMode: document.getElementById('btnKeyBindMode'),
       kbOctaveSelect: document.getElementById('kbOctaveSelect'),
       btnToggleOct3: document.getElementById('btnToggleOct3'),
       btnToggleOct7: document.getElementById('btnToggleOct7'),
       pianoKbLegend: document.getElementById('pianoKbLegend'),
+      keyBindBar: document.getElementById('keyBindBar'),
+      keyBindTitle: document.getElementById('keyBindTitle'),
+      keyBindPrompt: document.getElementById('keyBindPrompt'),
+      btnKeyBindCopyOld: document.getElementById('btnKeyBindCopyOld'),
+      btnKeyBindCopyNew: document.getElementById('btnKeyBindCopyNew'),
+      btnKeyBindUnbind: document.getElementById('btnKeyBindUnbind'),
+      btnKeyBindClear: document.getElementById('btnKeyBindClear'),
+      btnKeyBindDone: document.getElementById('btnKeyBindDone'),
       chordBuilderBar: document.getElementById('chordBuilderBar'),
       chordBuilderTitle: document.getElementById('chordBuilderTitle'),
       chordStagedList: document.getElementById('chordStagedList'),
@@ -2476,6 +3132,12 @@
 
     function updatePianoKbLegend() {
       if (!els.pianoKbLegend) return;
+      if (els.kbOctaveSelect) {
+        els.kbOctaveSelect.disabled = state.kbLayout === 'custom';
+        els.kbOctaveSelect.title = state.kbLayout === 'custom'
+          ? 'У власній розкладці кожна клавіша привʼязана до конкретної ноти та октави'
+          : 'Базова октава для клавіатури ПК';
+      }
       if (state.kbLayout === 'two_hands') {
         const leftOct = state.kbOctave;
         const rightOct1 = Math.min(MAX_OCTAVE, leftOct + 1);
@@ -2486,12 +3148,69 @@
           <span class="hand-pill right">Права рука (${rightLabel}): Q–U / I O P, дієзи 2 3 5 6 7 / 9 0</span>
           <span>Натисніть 2–4 клавіші одночасно (напр. <strong>Z+C+B</strong> або <strong>Q+E+T</strong> «через одну») чи тримайте <strong>Shift + клік</strong> для акорду.</span>
         `;
+      } else if (state.kbLayout === 'custom') {
+        const entries = Object.values(sanitizeCustomKeyMap(state.customKeyMap));
+        els.pianoKbLegend.innerHTML = '';
+        const pill = document.createElement('span');
+        pill.className = 'hand-pill custom';
+        pill.textContent = `Своя розкладка: ${entries.length} клавіш`;
+        els.pianoKbLegend.appendChild(pill);
+
+        const hint = document.createElement('span');
+        if (entries.length === 0) {
+          hint.textContent = 'Ще не призначено жодної клавіші. Натисніть «⌨️ Призначити клавіші», щоб налаштувати свою розкладку або скопіювати Стару/Нову.';
+        } else {
+          const preview = entries.slice(0, 7).map(e => {
+            const def = NOTE_MAP[e.pitch];
+            return `${e.label}=${def ? def.ua : e.pitch}${e.octave}`;
+          }).join(', ');
+          const more = entries.length > 7 ? ` … (+${entries.length - 7})` : '';
+          hint.textContent = `${preview}${more}. Натисніть «⌨️ Призначити клавіші», щоб змінити.`;
+        }
+        els.pianoKbLegend.appendChild(hint);
       } else {
         els.pianoKbLegend.innerHTML = `
           <span class="hand-pill right">1 рука (${state.kbOctave} окт.): A S D F G H J K, дієзи W E T Y U</span>
           <span>Натисніть 2–4 клавіші разом або увімкніть «<strong>🎹 Акорд</strong>» / <strong>Shift + клік</strong> для вводу акордами.</span>
         `;
       }
+    }
+
+    function syncPianoBindingHighlights() {
+      els.pianoKeyboard.querySelectorAll('.binding-target').forEach(el => el.classList.remove('binding-target'));
+      if (!state.keyBindMode || !state.bindingTarget) return;
+      const keyEl = els.pianoKeyboard.querySelector(
+        `[data-pitch="${state.bindingTarget.pitch}"][data-octave="${state.bindingTarget.octave}"]`
+      );
+      if (keyEl) keyEl.classList.add('binding-target');
+    }
+
+    function renderKeyBindBar() {
+      if (!els.keyBindBar) return;
+      els.keyBindBar.classList.toggle('hidden', !state.keyBindMode);
+      if (!state.keyBindMode) return;
+
+      const cleanMap = sanitizeCustomKeyMap(state.customKeyMap);
+      const count = Object.keys(cleanMap).length;
+      els.keyBindTitle.textContent = `Режим призначення клавіш (${count}):`;
+
+      if (state.bindingTarget) {
+        const { pitch, octave } = state.bindingTarget;
+        const def = NOTE_MAP[pitch];
+        const noteLabel = `${def ? def.ua : pitch}${octave} (${def ? def.lat : pitch.toUpperCase()}${octave})`;
+        const bound = findBoundCodeForNote(cleanMap, pitch, octave);
+        if (bound) {
+          els.keyBindPrompt.textContent = `Обрано ноту ${noteLabel} · зараз клавіша [${bound.entry.label}]. Натисніть нову клавішу ПК або Delete щоб прибрати (Esc — скасувати).`;
+          els.btnKeyBindUnbind.disabled = false;
+        } else {
+          els.keyBindPrompt.textContent = `Обрано ноту ${noteLabel}. Натисніть будь-яку букву, цифру чи символ на клавіатурі ПК (Esc — скасувати).`;
+          els.btnKeyBindUnbind.disabled = true;
+        }
+      } else {
+        els.keyBindPrompt.textContent = 'Клікніть по клавіші піаніно нижче, щоб призначити їй клавішу на клавіатурі ПК.';
+        els.btnKeyBindUnbind.disabled = true;
+      }
+      els.btnKeyBindClear.disabled = count === 0;
     }
 
     function syncPianoStagedHighlights() {
@@ -2556,9 +3275,10 @@
 
     function renderPiano() {
       const octaves = getVisibleOctaves();
-      const hints = buildPianoKeyHints(state.kbLayout, state.kbOctave);
+      const hints = buildPianoKeyHints(state.kbLayout, state.kbOctave, state.customKeyMap);
       els.pianoKeyboard.innerHTML = '';
       els.pianoKeyboard.classList.toggle('hide-latin', !state.showLatin);
+      els.pianoKeyboard.classList.toggle('bind-mode', state.keyBindMode);
 
       octaves.forEach(oct => {
         const octBlock = document.createElement('div');
@@ -2619,6 +3339,8 @@
       syncPianoStagedHighlights();
       syncPianoSelectionHighlight();
       syncHeldPianoKeyVisuals();
+      syncPianoBindingHighlights();
+      renderKeyBindBar();
       updatePianoKbLegend();
     }
 
@@ -2822,6 +3544,15 @@
     function handlePianoPointerDown(pitch, octave, keyEl, e) {
       if (e && e.pointerType === 'mouse' && e.button !== 0) return;
 
+      if (state.keyBindMode) {
+        playSinglePreviewNote(pitch, octave, state.currentDuration, state.currentDotted, 1);
+        flashPianoKey(pitch, octave, 180);
+        state.bindingTarget = { pitch: pitch, octave: octave };
+        syncPianoBindingHighlights();
+        renderKeyBindBar();
+        return;
+      }
+
       if (state.chordInputMode || (e && e.shiftKey)) {
         toggleStagedChordNote(pitch, octave, true);
         flashPianoKey(pitch, octave, 180);
@@ -2895,6 +3626,7 @@
           updateRtttlOutputs();
           renderStaff();
           updateBadges();
+          persistSettingsToStorage();
         });
         main.appendChild(nameInput);
 
@@ -2915,6 +3647,7 @@
         clefSel.value = track.clef;
         clefSel.addEventListener('change', (e) => {
           track.clef = e.target.value;
+          persistSettingsToStorage();
           updateUI();
         });
         controls.appendChild(clefSel);
@@ -2925,6 +3658,7 @@
         waveSel.value = track.waveform;
         waveSel.addEventListener('change', (e) => {
           track.waveform = e.target.value;
+          persistSettingsToStorage();
         });
         controls.appendChild(waveSel);
 
@@ -2939,6 +3673,7 @@
         volRange.value = String(Math.round(track.volume * 100));
         volRange.addEventListener('input', (e) => {
           track.volume = parseInt(e.target.value, 10) / 100;
+          persistSettingsToStorage();
         });
         volWrap.appendChild(volRange);
         controls.appendChild(volWrap);
@@ -2950,6 +3685,7 @@
         btnMute.title = 'Вимкнути звук треку (Mute)';
         btnMute.addEventListener('click', () => {
           track.muted = !track.muted;
+          persistSettingsToStorage();
           renderTracksPanel();
         });
         controls.appendChild(btnMute);
@@ -2961,6 +3697,7 @@
         btnSolo.title = 'Слухати лише цей трек (Solo)';
         btnSolo.addEventListener('click', () => {
           track.solo = !track.solo;
+          persistSettingsToStorage();
           renderTracksPanel();
         });
         controls.appendChild(btnSolo);
@@ -3015,6 +3752,7 @@
       if (state.tracks.length > 1) {
         state.staffViewMode = 'score';
       }
+      persistSettingsToStorage();
       setActiveTrack(newTrack.id);
     }
 
@@ -3029,6 +3767,7 @@
         state.activeTrackId = state.tracks[Math.max(0, idx - 1)].id;
         state.selectedIndex = -1;
       }
+      persistSettingsToStorage();
       syncHeaderFieldsToActiveTrack();
       updateUI();
     }
@@ -3081,11 +3820,10 @@
       const playingIdx = state.playingNotesByTrack[track.id];
 
       if (track.notes.length === 0) {
-        els.noteStrip.innerHTML = `
-          <div class="note-strip-empty">
-            Натискайте клавіші піаніно, клікайте по нотному стану або вставте код RTTTL нижче, щоб заповнити партію «${track.name}».
-          </div>
-        `;
+        const emptyDiv = document.createElement('div');
+        emptyDiv.className = 'note-strip-empty';
+        emptyDiv.textContent = `Натискайте клавіші піаніно, клікайте по нотному стану або вставте код RTTTL нижче, щоб заповнити партію «${track.name}».`;
+        els.noteStrip.appendChild(emptyDiv);
       } else {
         track.notes.forEach((n, idx) => {
           const chip = document.createElement('div');
@@ -3146,6 +3884,18 @@
       els.btnModeRecord.classList.toggle('btn-active', state.mode === 'record');
       els.btnModePractice.classList.toggle('btn-active', state.mode === 'practice');
       els.btnChordMode.classList.toggle('btn-chord-active', state.chordInputMode);
+      if (els.btnKeyBindMode) {
+        els.btnKeyBindMode.classList.toggle('btn-bind-active', state.keyBindMode);
+      }
+      if (els.btnToggleSettingsPanel) {
+        els.btnToggleSettingsPanel.classList.toggle('active', state.settingsPanelOpen);
+      }
+      if (els.btnOpenSettingsJsonPanel) {
+        els.btnOpenSettingsJsonPanel.classList.toggle('btn-active', state.settingsPanelOpen);
+      }
+      if (els.settingsJsonPanel) {
+        els.settingsJsonPanel.classList.toggle('hidden', !state.settingsPanelOpen);
+      }
 
       const activeTrack = getActiveTrack();
       els.btnClefTreble.classList.toggle('btn-active', activeTrack.clef === 'treble');
@@ -3771,9 +4521,10 @@
     /* ==========================================================================
        8. ВИВІД ТА ІМПОРТ RTTTL
        ========================================================================== */
-    function copyTextCompat(text, triggerEl) {
+    function copyTextCompat(text, triggerEl, successText = 'Код RTTTL скопійовано в буфер обміну!', statusFn = showStatus) {
       if (!text) return;
-      if (triggerEl && typeof triggerEl.select === 'function') {
+      const canUseTrigger = Boolean(triggerEl && typeof triggerEl.select === 'function' && triggerEl.offsetParent !== null);
+      if (canUseTrigger) {
         triggerEl.select();
         triggerEl.setSelectionRange(0, 99999);
       } else {
@@ -3783,25 +4534,32 @@
         tmp.style.opacity = '0';
         document.body.appendChild(tmp);
         tmp.select();
-        try { document.execCommand('copy'); } catch (e) {}
+        let tmpCopied = false;
+        try { tmpCopied = document.execCommand('copy'); } catch (e) { tmpCopied = false; }
         document.body.removeChild(tmp);
+        if (tmpCopied) {
+          statusFn(successText, 'success');
+          return;
+        }
       }
 
       let copied = false;
-      try {
-        copied = document.execCommand('copy');
-      } catch (e) {
-        copied = false;
+      if (canUseTrigger) {
+        try {
+          copied = document.execCommand('copy');
+        } catch (e) {
+          copied = false;
+        }
       }
 
       if (copied) {
-        showStatus('Код RTTTL скопійовано в буфер обміну!', 'success');
+        statusFn(successText, 'success');
       } else if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(text)
-          .then(() => showStatus('Код RTTTL скопійовано в буфер обміну!', 'success'))
-          .catch(() => showStatus('Виділіть текст і натисніть Ctrl+C.', 'error'));
+          .then(() => statusFn(successText, 'success'))
+          .catch(() => statusFn('Виділіть текст і натисніть Ctrl+C.', 'error'));
       } else {
-        showStatus('Виділіть текст і натисніть Ctrl+C.', 'error');
+        statusFn('Виділіть текст і натисніть Ctrl+C.', 'error');
       }
     }
 
@@ -4280,8 +5038,10 @@
     }
 
     /* ==========================================================================
-       10. ПОВІДОМЛЕННЯ ТА ЗАГАЛЬНЕ ОНОВЛЕННЯ ІНТЕРФЕЙСУ
+       10. ПОВІДОМЛЕННЯ, ЗБЕРЕЖЕННЯ / ЕКСПОРТ НАЛАШТУВАНЬ ТА ОНОВЛЕННЯ UI
        ========================================================================== */
+    const SETTINGS_STORAGE_KEY = 'rtttl_piano_settings_v1';
+
     let statusTimer = null;
     function showStatus(text, type = 'success') {
       els.statusMsg.textContent = text;
@@ -4290,6 +5050,166 @@
       statusTimer = setTimeout(() => {
         els.statusMsg.classList.remove('show');
       }, 3800);
+    }
+
+    let settingsStatusTimer = null;
+    function showSettingsStatus(text, type = 'success') {
+      if (els.settingsStatusMsg) {
+        els.settingsStatusMsg.textContent = text;
+        els.settingsStatusMsg.className = `status-msg show ${type}`;
+        if (settingsStatusTimer) clearTimeout(settingsStatusTimer);
+        settingsStatusTimer = setTimeout(() => {
+          els.settingsStatusMsg.classList.remove('show');
+        }, 4200);
+      }
+      showStatus(text, type);
+    }
+
+    function syncOctaveToggleLabels() {
+      els.btnToggleOct3.textContent = state.showOctave3 ? 'Сховати 3-тю октаву' : 'Показати 3-тю октаву (Бас)';
+      els.btnToggleOct7.textContent = state.showOctave7 ? 'Сховати 7-му октаву' : 'Показати 7-му октаву';
+    }
+
+    function applyCustomKeyMapOctaveVisibility() {
+      if (state.kbLayout !== 'custom') return;
+      const octInfo = getCustomKeyMapOctaves(state.customKeyMap);
+      if (octInfo.hasOct3) state.showOctave3 = true;
+      if (octInfo.hasOct7) state.showOctave7 = true;
+      syncOctaveToggleLabels();
+    }
+
+    function syncSettingsJsonPreview() {
+      if (!state.settingsPanelOpen || !els.settingsJsonTextarea) return;
+      if (document.activeElement !== els.settingsJsonTextarea) {
+        els.settingsJsonTextarea.value = serializeSettingsExport(state);
+      }
+    }
+
+    function persistSettingsToStorage() {
+      try {
+        if (typeof localStorage !== 'undefined' && localStorage) {
+          localStorage.setItem(SETTINGS_STORAGE_KEY, serializeSettingsExport(state));
+        }
+      } catch (err) {}
+      syncSettingsJsonPreview();
+    }
+
+    function applyImportedSettings(settingsObj, opts = { includeMelodyMeta: true }) {
+      if (!settingsObj || typeof settingsObj !== 'object') return;
+      const includeMelodyMeta = opts.includeMelodyMeta !== false;
+
+      if (VALID_VIEW_MODES.includes(settingsObj.viewMode)) state.viewMode = settingsObj.viewMode;
+      if (VALID_DURATIONS.includes(settingsObj.currentDuration)) state.currentDuration = settingsObj.currentDuration;
+      if (settingsObj.currentDotted !== undefined) state.currentDotted = Boolean(settingsObj.currentDotted);
+      if (settingsObj.currentSharp !== undefined) state.currentSharp = Boolean(settingsObj.currentSharp);
+      if (VALID_APP_MODES.includes(settingsObj.mode)) state.mode = settingsObj.mode;
+      if (settingsObj.chordInputMode !== undefined) state.chordInputMode = Boolean(settingsObj.chordInputMode);
+      if (settingsObj.showLatin !== undefined) state.showLatin = Boolean(settingsObj.showLatin);
+      if (VALID_KB_LAYOUTS.includes(settingsObj.kbLayout)) state.kbLayout = settingsObj.kbLayout;
+      if (settingsObj.kbOctave !== undefined) state.kbOctave = clampOctave(settingsObj.kbOctave);
+      if (settingsObj.showOctave3 !== undefined) state.showOctave3 = Boolean(settingsObj.showOctave3);
+      if (settingsObj.showOctave7 !== undefined) state.showOctave7 = Boolean(settingsObj.showOctave7);
+      if (settingsObj.customKeyMap !== undefined) state.customKeyMap = sanitizeCustomKeyMap(settingsObj.customKeyMap);
+      if (settingsObj.highlightActiveTrack !== undefined) state.highlightActiveTrack = Boolean(settingsObj.highlightActiveTrack);
+      if (settingsObj.dimOtherTracks !== undefined) state.dimOtherTracks = Boolean(settingsObj.dimOtherTracks);
+      if (settingsObj.showStaffLabels !== undefined) state.showStaffLabels = Boolean(settingsObj.showStaffLabels);
+      if (VALID_STAFF_VIEW_MODES.includes(settingsObj.staffViewMode)) {
+        state.staffViewMode = state.tracks.length >= 2 ? settingsObj.staffViewMode : 'active';
+      }
+
+      if (includeMelodyMeta) {
+        if (settingsObj.bpm !== undefined) state.bpm = clampBpm(settingsObj.bpm);
+        if (Array.isArray(settingsObj.trackSettings) && settingsObj.trackSettings.length > 0) {
+          settingsObj.trackSettings.forEach((ts, idx) => {
+            const tr = state.tracks[idx];
+            if (!tr) return;
+            tr.name = ts.name;
+            tr.slug = ts.slug;
+            tr.clef = ts.clef;
+            tr.defaultDuration = ts.defaultDuration;
+            tr.defaultOctave = ts.defaultOctave;
+            tr.waveform = ts.waveform;
+            tr.volume = ts.volume;
+            tr.muted = ts.muted;
+            tr.solo = ts.solo;
+          });
+        }
+      } else if (Array.isArray(settingsObj.trackSettings) && settingsObj.trackSettings.length > 0) {
+        const firstTs = settingsObj.trackSettings[0];
+        if (state.tracks[0] && firstTs) {
+          state.tracks[0].waveform = firstTs.waveform;
+          state.tracks[0].volume = firstTs.volume;
+        }
+      }
+
+      if (els.chkShowLatin) els.chkShowLatin.checked = state.showLatin;
+      if (els.chkHighlightActive) els.chkHighlightActive.checked = state.highlightActiveTrack;
+      if (els.chkDimOthers) els.chkDimOthers.checked = state.dimOtherTracks;
+      if (els.chkStaffLabels) els.chkStaffLabels.checked = state.showStaffLabels;
+      if (els.kbLayoutSelect) els.kbLayoutSelect.value = state.kbLayout;
+      if (els.kbOctaveSelect) els.kbOctaveSelect.value = String(state.kbOctave);
+
+      applyCustomKeyMapOctaveVisibility();
+      syncOctaveToggleLabels();
+      syncHeaderFieldsToActiveTrack();
+      renderPiano();
+      updateUI();
+    }
+
+    function restoreSettingsFromStorage() {
+      try {
+        if (typeof localStorage === 'undefined' || !localStorage) return;
+        const raw = localStorage.getItem(SETTINGS_STORAGE_KEY);
+        if (!raw) return;
+        const parsed = parseSettingsImport(raw);
+        applyImportedSettings(parsed.settings, { includeMelodyMeta: false });
+      } catch (err) {}
+    }
+
+    function downloadSettingsJsonFile() {
+      const jsonText = serializeSettingsExport(state);
+      try {
+        const blob = new Blob([jsonText], { type: 'application/json;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        const dateTag = new Date().toISOString().slice(0, 10);
+        a.href = url;
+        a.download = `rtttl_piano_settings_${dateTag}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showSettingsStatus('Налаштування експортовано у файл .json!', 'success');
+      } catch (err) {
+        copyTextCompat(jsonText, els.settingsJsonTextarea, 'Не вдалося зберегти файл — JSON скопійовано в буфер!', showSettingsStatus);
+      }
+    }
+
+    function importSettingsFromText(jsonText, sourceLabel = 'JSON') {
+      try {
+        stopPlayback();
+        const parsed = parseSettingsImport(jsonText);
+        state.keyBindMode = false;
+        state.bindingTarget = null;
+        applyImportedSettings(parsed.settings, { includeMelodyMeta: true });
+        persistSettingsToStorage();
+        if (els.settingsJsonTextarea) {
+          els.settingsJsonTextarea.value = serializeSettingsExport(state);
+        }
+        const customCount = Object.keys(state.customKeyMap || {}).length;
+        const customInfo = state.kbLayout === 'custom' ? ` · своїх клавіш: ${customCount}` : '';
+        showSettingsStatus(`Налаштування застосовано з ${sourceLabel} (${parsed.appliedKeys.length} параметрів${customInfo}).`, 'success');
+      } catch (err) {
+        showSettingsStatus(err.message, 'error');
+      }
+    }
+
+    function toggleSettingsPanel(forceOpen = null) {
+      state.settingsPanelOpen = forceOpen === null ? !state.settingsPanelOpen : Boolean(forceOpen);
+      updateToolbarButtons();
+      if (state.settingsPanelOpen && els.settingsJsonTextarea) {
+        els.settingsJsonTextarea.value = serializeSettingsExport(state);
+      }
     }
 
     function updateUI(opts = {}) {
@@ -4308,9 +5228,63 @@
     /* ==========================================================================
        11. ОБРОБНИКИ ПОДІЙ
        ========================================================================== */
-    els.btnViewPiano.addEventListener('click', () => { state.viewMode = 'piano'; updateUI(); });
-    els.btnViewStaff.addEventListener('click', () => { state.viewMode = 'staff'; updateUI(); });
-    els.btnViewBoth.addEventListener('click', () => { state.viewMode = 'both'; updateUI(); });
+    els.btnViewPiano.addEventListener('click', () => { state.viewMode = 'piano'; persistSettingsToStorage(); updateUI(); });
+    els.btnViewStaff.addEventListener('click', () => { state.viewMode = 'staff'; persistSettingsToStorage(); updateUI(); });
+    els.btnViewBoth.addEventListener('click', () => { state.viewMode = 'both'; persistSettingsToStorage(); updateUI(); });
+
+    els.btnToggleSettingsPanel.addEventListener('click', () => {
+      toggleSettingsPanel();
+      if (state.settingsPanelOpen && els.settingsSection && typeof els.settingsSection.scrollIntoView === 'function') {
+        els.settingsSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    });
+    els.btnOpenSettingsJsonPanel.addEventListener('click', () => toggleSettingsPanel());
+    els.btnExportSettingsFile.addEventListener('click', downloadSettingsJsonFile);
+    els.btnDownloadSettingsJson.addEventListener('click', downloadSettingsJsonFile);
+    els.btnCopySettingsJson.addEventListener('click', () => {
+      copyTextCompat(serializeSettingsExport(state), els.settingsJsonTextarea, 'Налаштування (JSON) скопійовано в буфер обміну!', showSettingsStatus);
+    });
+    els.btnCopySettingsJsonPanel.addEventListener('click', () => {
+      copyTextCompat(serializeSettingsExport(state), els.settingsJsonTextarea, 'Налаштування (JSON) скопійовано в буфер обміну!', showSettingsStatus);
+    });
+    els.btnImportSettingsFile.addEventListener('click', () => {
+      els.settingsFileInput.value = '';
+      els.settingsFileInput.click();
+    });
+    els.btnPickSettingsFile.addEventListener('click', () => {
+      els.settingsFileInput.value = '';
+      els.settingsFileInput.click();
+    });
+    els.settingsFileInput.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        importSettingsFromText(String(reader.result || ''), `файлу «${file.name}»`);
+      };
+      reader.onerror = () => {
+        showSettingsStatus('Не вдалося прочитати вибраний файл.', 'error');
+      };
+      reader.readAsText(file, 'utf-8');
+    });
+    els.btnApplySettingsJson.addEventListener('click', () => {
+      importSettingsFromText(els.settingsJsonTextarea.value, 'JSON');
+    });
+    els.btnResetSettings.addEventListener('click', () => {
+      stopPlayback();
+      state.keyBindMode = false;
+      state.bindingTarget = null;
+      applyImportedSettings(getDefaultAppSettings(), { includeMelodyMeta: true });
+      try {
+        if (typeof localStorage !== 'undefined' && localStorage) {
+          localStorage.removeItem(SETTINGS_STORAGE_KEY);
+        }
+      } catch (err) {}
+      if (els.settingsJsonTextarea) {
+        els.settingsJsonTextarea.value = serializeSettingsExport(state);
+      }
+      showSettingsStatus('Усі налаштування скинуто до значень за замовчуванням.', 'success');
+    });
 
     els.melodyName.addEventListener('input', (e) => {
       state.name = e.target.value;
@@ -4322,6 +5296,7 @@
       state.bpm = clamped;
       els.bpmRange.value = clamped;
       els.bpmNumber.value = clamped;
+      persistSettingsToStorage();
       updateRtttlOutputs();
     }
     els.bpmRange.addEventListener('input', e => setBpm(e.target.value));
@@ -4329,10 +5304,12 @@
 
     els.defaultDuration.addEventListener('change', e => {
       getActiveTrack().defaultDuration = parseInt(e.target.value, 10);
+      persistSettingsToStorage();
       updateRtttlOutputs();
     });
     els.defaultOctave.addEventListener('change', e => {
       getActiveTrack().defaultOctave = clampOctave(parseInt(e.target.value, 10));
+      persistSettingsToStorage();
       updateRtttlOutputs();
     });
 
@@ -4351,6 +5328,7 @@
       if (state.selectedIndex >= 0 && track.notes[state.selectedIndex]) {
         track.notes[state.selectedIndex].duration = state.currentDuration;
       }
+      persistSettingsToStorage();
       updateUI();
     });
 
@@ -4369,6 +5347,7 @@
           playSinglePreviewNote(n.pitch, n.octave, n.duration, n.dotted);
         }
       }
+      persistSettingsToStorage();
       updateUI();
     });
 
@@ -4378,6 +5357,7 @@
       if (state.selectedIndex >= 0 && track.notes[state.selectedIndex]) {
         track.notes[state.selectedIndex].dotted = state.currentDotted;
       }
+      persistSettingsToStorage();
       updateUI();
     });
 
@@ -4391,11 +5371,12 @@
       });
     });
 
-    els.btnModeRecord.addEventListener('click', () => { state.mode = 'record'; updateToolbarButtons(); });
-    els.btnModePractice.addEventListener('click', () => { state.mode = 'practice'; updateToolbarButtons(); });
+    els.btnModeRecord.addEventListener('click', () => { state.mode = 'record'; persistSettingsToStorage(); updateToolbarButtons(); });
+    els.btnModePractice.addEventListener('click', () => { state.mode = 'practice'; persistSettingsToStorage(); updateToolbarButtons(); });
 
     els.btnChordMode.addEventListener('click', () => {
       state.chordInputMode = !state.chordInputMode;
+      persistSettingsToStorage();
       updateToolbarButtons();
       renderChordBuilderBar();
     });
@@ -4413,6 +5394,7 @@
     els.chkShowLatin.addEventListener('change', e => {
       state.showLatin = e.target.checked;
       els.pianoKeyboard.classList.toggle('hide-latin', !state.showLatin);
+      persistSettingsToStorage();
       renderChordBuilderBar();
       renderNoteStrip();
       if (state.viewMode !== 'piano') {
@@ -4421,76 +5403,154 @@
     });
 
     els.kbLayoutSelect.addEventListener('change', e => {
-      state.kbLayout = e.target.value === 'single' ? 'single' : 'two_hands';
+      const val = e.target.value;
+      state.kbLayout = VALID_KB_LAYOUTS.includes(val) ? val : 'two_hands';
       if (state.kbLayout === 'two_hands') {
+        state.keyBindMode = false;
+        state.bindingTarget = null;
         if (state.kbOctave === 7) {
           state.kbOctave = 6;
           els.kbOctaveSelect.value = '6';
         }
-        if (state.kbOctave >= 6 && !state.showOctave7) {
-          state.showOctave7 = true;
-          els.btnToggleOct7.textContent = 'Сховати 7-му октаву';
-        }
-        if (state.kbOctave === 3 && !state.showOctave3) {
-          state.showOctave3 = true;
-          els.btnToggleOct3.textContent = 'Сховати 3-тю октаву';
+        if (state.kbOctave >= 6) state.showOctave7 = true;
+        if (state.kbOctave === 3) state.showOctave3 = true;
+      } else if (state.kbLayout === 'single') {
+        state.keyBindMode = false;
+        state.bindingTarget = null;
+      } else if (state.kbLayout === 'custom') {
+        applyCustomKeyMapOctaveVisibility();
+        if (Object.keys(sanitizeCustomKeyMap(state.customKeyMap)).length === 0) {
+          state.keyBindMode = true;
         }
       }
+      syncOctaveToggleLabels();
+      persistSettingsToStorage();
+      updateToolbarButtons();
+      renderPiano();
+    });
+
+    els.btnKeyBindMode.addEventListener('click', () => {
+      if (state.keyBindMode) {
+        state.keyBindMode = false;
+        state.bindingTarget = null;
+      } else {
+        stopPlayback();
+        state.kbLayout = 'custom';
+        els.kbLayoutSelect.value = 'custom';
+        state.chordInputMode = false;
+        state.keyBindMode = true;
+        state.bindingTarget = null;
+        applyCustomKeyMapOctaveVisibility();
+        persistSettingsToStorage();
+      }
+      updateToolbarButtons();
+      renderChordBuilderBar();
+      renderPiano();
+    });
+
+    els.btnKeyBindCopyOld.addEventListener('click', () => {
+      state.customKeyMap = materializeLayoutToCustomMap('single', state.kbOctave);
+      state.bindingTarget = null;
+      applyCustomKeyMapOctaveVisibility();
+      persistSettingsToStorage();
+      renderPiano();
+      showStatus(`Скопійовано Стару розкладку (A–K, ${state.kbOctave} окт.) у свою — тепер можете змінити будь-яку клавішу.`, 'success');
+    });
+
+    els.btnKeyBindCopyNew.addEventListener('click', () => {
+      state.customKeyMap = materializeLayoutToCustomMap('two_hands', state.kbOctave);
+      state.bindingTarget = null;
+      applyCustomKeyMapOctaveVisibility();
+      persistSettingsToStorage();
+      renderPiano();
+      showStatus(`Скопійовано Нову розкладку (2 руки, від ${state.kbOctave} окт.) у свою — тепер можете змінити будь-яку клавішу.`, 'success');
+    });
+
+    els.btnKeyBindUnbind.addEventListener('click', () => {
+      if (!state.bindingTarget) return;
+      const res = removeCustomKeyBindingForNote(state.customKeyMap, state.bindingTarget.pitch, state.bindingTarget.octave);
+      state.customKeyMap = res.map;
+      persistSettingsToStorage();
+      renderPiano();
+      if (res.removedCode) {
+        showStatus(`Прибрано клавішу [${formatKeyCodeLabel(res.removedCode)}] з вибраної ноти.`, 'success');
+      }
+    });
+
+    els.btnKeyBindClear.addEventListener('click', () => {
+      state.customKeyMap = {};
+      state.bindingTarget = null;
+      persistSettingsToStorage();
+      renderPiano();
+      showStatus('Усі призначення власних клавіш очищено.', 'success');
+    });
+
+    els.btnKeyBindDone.addEventListener('click', () => {
+      state.keyBindMode = false;
+      state.bindingTarget = null;
+      updateToolbarButtons();
       renderPiano();
     });
 
     els.kbOctaveSelect.addEventListener('change', e => {
       state.kbOctave = clampOctave(parseInt(e.target.value, 10));
-      if (state.kbOctave === 3 && !state.showOctave3) {
-        state.showOctave3 = true;
-        els.btnToggleOct3.textContent = 'Сховати 3-тю октаву';
-      }
-      if ((state.kbOctave === 7 || (state.kbLayout === 'two_hands' && state.kbOctave >= 6)) && !state.showOctave7) {
+      if (state.kbOctave === 3) state.showOctave3 = true;
+      if (state.kbOctave === 7 || (state.kbLayout === 'two_hands' && state.kbOctave >= 6)) {
         state.showOctave7 = true;
-        els.btnToggleOct7.textContent = 'Сховати 7-му октаву';
       }
+      syncOctaveToggleLabels();
+      persistSettingsToStorage();
       renderPiano();
     });
 
     els.btnToggleOct3.addEventListener('click', () => {
       state.showOctave3 = !state.showOctave3;
-      els.btnToggleOct3.textContent = state.showOctave3 ? 'Сховати 3-тю октаву' : 'Показати 3-тю октаву (Бас)';
+      syncOctaveToggleLabels();
+      persistSettingsToStorage();
       renderPiano();
     });
 
     els.btnToggleOct7.addEventListener('click', () => {
       state.showOctave7 = !state.showOctave7;
-      els.btnToggleOct7.textContent = state.showOctave7 ? 'Сховати 7-му октаву' : 'Показати 7-му октаву';
+      syncOctaveToggleLabels();
+      persistSettingsToStorage();
       renderPiano();
     });
 
     els.btnClefTreble.addEventListener('click', () => {
       getActiveTrack().clef = 'treble';
+      persistSettingsToStorage();
       updateUI();
     });
     els.btnClefBass.addEventListener('click', () => {
       getActiveTrack().clef = 'bass';
+      persistSettingsToStorage();
       updateUI();
     });
     els.btnStaffModeActive.addEventListener('click', () => {
       state.staffViewMode = 'active';
+      persistSettingsToStorage();
       updateUI();
     });
     els.btnStaffModeScore.addEventListener('click', () => {
       state.staffViewMode = 'score';
+      persistSettingsToStorage();
       updateUI();
     });
 
     els.chkHighlightActive.addEventListener('change', e => {
       state.highlightActiveTrack = e.target.checked;
+      persistSettingsToStorage();
       renderStaff();
     });
     els.chkDimOthers.addEventListener('change', e => {
       state.dimOtherTracks = e.target.checked;
+      persistSettingsToStorage();
       renderStaff();
     });
     els.chkStaffLabels.addEventListener('change', e => {
       state.showStaffLabels = e.target.checked;
+      persistSettingsToStorage();
       renderStaff();
     });
 
@@ -4653,6 +5713,57 @@
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
       if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
 
+      if (state.keyBindMode) {
+        if (e.code === 'Escape') {
+          e.preventDefault();
+          if (state.bindingTarget) {
+            state.bindingTarget = null;
+            syncPianoBindingHighlights();
+            renderKeyBindBar();
+          } else {
+            state.keyBindMode = false;
+            updateToolbarButtons();
+            renderPiano();
+          }
+          return;
+        }
+        if (state.bindingTarget) {
+          e.preventDefault();
+          if (e.code === 'Delete' || e.code === 'Backspace') {
+            const res = removeCustomKeyBindingForNote(state.customKeyMap, state.bindingTarget.pitch, state.bindingTarget.octave);
+            state.customKeyMap = res.map;
+            persistSettingsToStorage();
+            renderPiano();
+            if (res.removedCode) {
+              showStatus(`Прибрано клавішу [${formatKeyCodeLabel(res.removedCode)}] з вибраної ноти.`, 'success');
+            }
+            return;
+          }
+          if (!isBindableKeyCode(e.code)) {
+            showStatus('Ця системна клавіша зарезервована (виберіть букву, цифру, символ або Numpad).', 'error');
+            return;
+          }
+          const target = state.bindingTarget;
+          const res = setCustomKeyBinding(state.customKeyMap, e.code, target.pitch, target.octave, 'custom');
+          if (!res.ok) {
+            showStatus(res.error, 'error');
+            return;
+          }
+          state.customKeyMap = res.map;
+          playSinglePreviewNote(target.pitch, target.octave, state.currentDuration, state.currentDotted, 1);
+          flashPianoKey(target.pitch, target.octave, 220);
+          state.bindingTarget = null;
+          persistSettingsToStorage();
+          renderPiano();
+          const def = NOTE_MAP[target.pitch];
+          showStatus(`Призначено [${formatKeyCodeLabel(e.code)}] → ${def ? def.ua : target.pitch}${target.octave}.`, 'success');
+          return;
+        }
+        e.preventDefault();
+        showStatus('Спочатку клікніть по клавіші піаніно, якій хочете призначити клавішу ПК.', 'error');
+        return;
+      }
+
       if (e.code === 'Space') {
         e.preventDefault();
         if (state.isPlaying) stopPlayback();
@@ -4691,7 +5802,7 @@
         return;
       }
 
-      const mapped = resolveKeyboardNote(e.code, state.kbLayout, state.kbOctave);
+      const mapped = resolveKeyboardNote(e.code, state.kbLayout, state.kbOctave, state.customKeyMap);
       if (mapped) {
         e.preventDefault();
         if (state.chordInputMode || e.shiftKey) {
@@ -4752,6 +5863,7 @@
     renderPiano();
     els.presetSelect.value = 'ode';
     loadPresetByKey('ode', false);
+    restoreSettingsFromStorage();
   </script>
 </body>
 </html>
