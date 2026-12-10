@@ -1434,7 +1434,7 @@
       <div class="app-title">
         <h1>Редактор мелодій RTTTL для BBC micro:bit</h1>
         <p>Українські ноти (До, Ре, Мі...), до 4 треків одночасно та інтерактивний нотний стан</p>
-        <p class="app-build" title="Номер і час збірки сторінки: оновлюються автоматично з кожним комітом">Збірка №7 · 10.12.2026 19:14</p>
+        <p class="app-build" title="Номер і час збірки сторінки: оновлюються автоматично з кожним комітом">Збірка №8 · 10.12.2026 19:19</p>
       </div>
       <div class="header-actions">
         <div class="view-switcher" role="group" aria-label="Режим відображення">
@@ -2978,6 +2978,23 @@
       return batches;
     }
 
+    // Підсвічується лише щойно додана нота (як в RTTTL), а не всі ноти тієї ж висоти.
+    // flashedNoteIdx — { trackId: індекс доданої ноти }.
+    function isNoteFlashed(flashedNoteIdx, trackId, noteIndex) {
+      return Boolean(flashedNoteIdx) &&
+        Object.prototype.hasOwnProperty.call(flashedNoteIdx, trackId) &&
+        flashedNoteIdx[trackId] === noteIndex;
+    }
+
+    // Нове scrollLeft, щоб точка targetX була видима з відступом margin; інакше — без змін.
+    function getAutoScrollLeft(targetX, scrollLeft, viewWidth, margin = 80) {
+      if (!(viewWidth > 0) || !Number.isFinite(targetX)) return scrollLeft;
+      const m = Math.min(margin, viewWidth / 2);
+      if (targetX > scrollLeft + viewWidth - m) return Math.max(0, Math.round(targetX - viewWidth + m));
+      if (targetX < scrollLeft + m) return Math.max(0, Math.round(targetX - m));
+      return scrollLeft;
+    }
+
     /* === CORE_LOGIC_END === */
 
     /* ==========================================================================
@@ -3036,7 +3053,8 @@
       playingNotesByTrack: {},  // { [trackId]: noteIndex }
       playheadBeat: null,
       staffHover: null,
-      flashedKeys: []           // [{ pitch, octave }]
+      flashedNoteIdx: {},       // { [trackId]: індекс щойно доданої ноти }
+      staffAutoScroll: false
     };
     state.activeTrackId = state.tracks[0].id;
     let chordUndoStack = [];
@@ -3541,15 +3559,16 @@
     let flashKeyTimer = null;
 
     function triggerChordFlash(notes, tokenIndexByTrackId = {}) {
-      state.flashedKeys = (notes || []).map(n => ({ pitch: n.pitch, octave: n.octave }));
+      state.flashedNoteIdx = Object.assign({}, tokenIndexByTrackId || {});
+      state.staffAutoScroll = Object.keys(state.flashedNoteIdx).length > 0;
       if (flashKeyTimer) clearTimeout(flashKeyTimer);
-      state.flashedKeys.forEach(n => flashPianoKey(n.pitch, n.octave, 260));
-      flashRtttlTokensForChord(state.flashedKeys, tokenIndexByTrackId);
+      (notes || []).forEach(n => flashPianoKey(n.pitch, n.octave, 260));
+      flashRtttlTokensForChord(state.flashedNoteIdx);
       if (state.viewMode !== 'piano' && !state.isPlaying) {
         renderStaff();
       }
       flashKeyTimer = setTimeout(() => {
-        state.flashedKeys = [];
+        state.flashedNoteIdx = {};
         if (state.viewMode !== 'piano' && !state.isPlaying) {
           renderStaff();
         }
@@ -4342,6 +4361,8 @@
         viewBox: `0 0 ${contentWidth} ${totalHeight}`
       });
 
+      let autoScrollX = null;
+
       // Наскрізні тактові риски в режимі партитури
       let yCursor = 0;
       const firstLineTop = rowLayouts[0].topPad;
@@ -4453,9 +4474,9 @@
           const x = xMap.getX(ev.startBeat) + 18;
           const isSel = isActive && ev.index === state.selectedIndex;
           const isPlay = ev.index === playingIdx;
-          const isFlashed = !isPlay && !isSel && (isActive || state.flashedKeys.length > 1) &&
-            state.flashedKeys.length > 0 && n.pitch !== 'p' &&
-            state.flashedKeys.some(fk => fk.pitch === n.pitch && fk.octave === n.octave);
+          const isNew = isNoteFlashed(state.flashedNoteIdx, track.id, ev.index);
+          if (isNew && (autoScrollX === null || x > autoScrollX)) autoScrollX = x;
+          const isFlashed = !isPlay && !isSel && n.pitch !== 'p' && isNew;
           const noteColor = isPlay ? '#d97706' : (isSel ? '#2563eb' : (isFlashed ? '#0284c7' : (isActive ? '#0f172a' : track.color)));
 
           if (n.pitch === 'p') {
@@ -4674,8 +4695,15 @@
         }
       });
 
+      const prevScrollLeft = els.staffScroll.scrollLeft;
       els.staffContainer.innerHTML = '';
       els.staffContainer.appendChild(svg);
+      els.staffScroll.scrollLeft = prevScrollLeft;
+
+      if (state.staffAutoScroll && autoScrollX !== null) {
+        state.staffAutoScroll = false;
+        els.staffScroll.scrollLeft = getAutoScrollLeft(autoScrollX, els.staffScroll.scrollLeft, els.staffScroll.clientWidth);
+      }
     }
 
     /* ==========================================================================
@@ -4734,26 +4762,13 @@
     }
 
     let flashTokenTimer = null;
-    function flashRtttlTokensForChord(notes, tokenIndexByTrackId = {}) {
+    function flashRtttlTokensForChord(tokenIndexByTrackId = {}) {
       els.rtttlTracksList.querySelectorAll('.rtttl-tok.key-flash').forEach(el => el.classList.remove('key-flash'));
-      const explicitTrackIds = Object.keys(tokenIndexByTrackId || {});
-      if (explicitTrackIds.length > 0) {
-        explicitTrackIds.forEach(tId => {
-          const targetIdx = tokenIndexByTrackId[tId];
-          const tokEl = els.rtttlTracksList.querySelector(`.rtttl-tok[data-track-id="${tId}"][data-note-index="${targetIdx}"]`);
-          if (tokEl) tokEl.classList.add('key-flash');
-        });
-      } else if (notes && notes.length > 0) {
-        const track = getActiveTrack();
-        const tokens = els.rtttlTracksList.querySelectorAll(`.rtttl-tok[data-track-id="${track.id}"]`);
-        tokens.forEach(tokEl => {
-          const idx = parseInt(tokEl.dataset.noteIndex, 10);
-          const n = track.notes[idx];
-          if (n && notes.some(fk => fk.pitch === n.pitch && fk.octave === n.octave)) {
-            tokEl.classList.add('key-flash');
-          }
-        });
-      }
+      Object.keys(tokenIndexByTrackId || {}).forEach(tId => {
+        const targetIdx = tokenIndexByTrackId[tId];
+        const tokEl = els.rtttlTracksList.querySelector(`.rtttl-tok[data-track-id="${tId}"][data-note-index="${targetIdx}"]`);
+        if (tokEl) tokEl.classList.add('key-flash');
+      });
       if (flashTokenTimer) clearTimeout(flashTokenTimer);
       flashTokenTimer = setTimeout(() => {
         els.rtttlTracksList.querySelectorAll('.rtttl-tok.key-flash').forEach(el => el.classList.remove('key-flash'));

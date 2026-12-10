@@ -54,7 +54,8 @@ function loadCore() {
       decomposeBeatsToRests, normalizeChordNotes, assignChordToTrackIndices, planChordStep,
       getDefaultAppSettings, sanitizeTrackSettingsList, extractSettingsFromState,
       serializeSettingsExport, parseSettingsImport,
-      createLiveChordCapture, pressLiveChordNote, releaseLiveChordNote, releaseAllLiveChordNotes
+      createLiveChordCapture, pressLiveChordNote, releaseLiveChordNote, releaseAllLiveChordNotes,
+      isNoteFlashed, getAutoScrollLeft
     };`,
     sandbox
   );
@@ -688,4 +689,21 @@ test('живий ввід: акорди без обмеження кількос
   assert.equal(plain(core.releaseAllLiveChordNotes(blur, 50))[0].length, 2);
   assert.deepEqual(plain(blur.held), {});
   assert.deepEqual(plain(blur.entries), []);
+});
+
+test('isNoteFlashed підсвічує лише щойно додану ноту, а не старі ноти тієї ж висоти', () => {
+  const notes = ['c', 'c', 'e', 'c'];
+  const flashed = notes.map((_, i) => core.isNoteFlashed({ t1: 3 }, 't1', i));
+  assert.deepEqual(flashed, [false, false, false, true]);
+  assert.equal(core.isNoteFlashed({ t1: 3 }, 't2', 3), false);
+  assert.equal(core.isNoteFlashed({}, 't1', 0), false);
+  assert.equal(core.isNoteFlashed({ t1: 0, t2: 1 }, 't2', 1), true);
+});
+
+test('getAutoScrollLeft прокручує нотний стан до нової ноти лише коли вона поза видимою зоною', () => {
+  assert.equal(core.getAutoScrollLeft(300, 0, 760, 80), 0);
+  assert.equal(core.getAutoScrollLeft(1500, 0, 760, 80), 820);
+  assert.equal(core.getAutoScrollLeft(100, 900, 760, 80), 20);
+  assert.equal(core.getAutoScrollLeft(50, 900, 760, 80), 0);
+  assert.equal(core.getAutoScrollLeft(1500, 0, 0, 80), 0);
 });
