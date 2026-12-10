@@ -94,6 +94,11 @@
       margin-top: 2px;
     }
 
+    .app-title p.app-build {
+      font-size: 0.78rem;
+      opacity: 0.75;
+    }
+
     .header-actions {
       display: flex;
       flex-wrap: wrap;
@@ -1374,6 +1379,7 @@
       <div class="app-title">
         <h1>Редактор мелодій RTTTL для BBC micro:bit</h1>
         <p>Українські ноти (До, Ре, Мі...), до 4 треків одночасно та інтерактивний нотний стан</p>
+        <p class="app-build" title="Номер і час збірки сторінки: оновлюються автоматично з кожним комітом">Збірка №5 · 10.12.2026 19:05</p>
       </div>
       <div class="header-actions">
         <div class="view-switcher" role="group" aria-label="Режим відображення">
@@ -2851,6 +2857,36 @@
       };
     }
 
+    // Живий ввід акорду: усі ноти, натиснуті, поки утримується хоч одна клавіша, — один акорд.
+    // Акорд віддається, коли відпущено останню клавішу.
+    function createLiveChordCapture() {
+      return { held: {}, notes: [] };
+    }
+
+    function pressLiveChordNote(capture, inputId, pitch, octave) {
+      capture.held[inputId] = { pitch: pitch, octave: octave };
+      if (!capture.notes.some(n => n.pitch === pitch && n.octave === octave)) {
+        capture.notes.push({ pitch: pitch, octave: octave });
+      }
+      return Object.keys(capture.held).length;
+    }
+
+    function releaseLiveChordNote(capture, inputId) {
+      if (!Object.prototype.hasOwnProperty.call(capture.held, inputId)) return null;
+      delete capture.held[inputId];
+      if (Object.keys(capture.held).length > 0 || capture.notes.length === 0) return null;
+      const batch = capture.notes;
+      capture.notes = [];
+      return batch;
+    }
+
+    function releaseAllLiveChordNotes(capture) {
+      capture.held = {};
+      const batch = capture.notes;
+      capture.notes = [];
+      return batch.length > 0 ? batch : null;
+    }
+
     /* === CORE_LOGIC_END === */
 
     /* ==========================================================================
@@ -3009,6 +3045,48 @@
       const ctx = getAudioContext();
       const polyScale = 1 / Math.sqrt(Math.max(1, simultaneousCount));
       scheduleToneAt(pitch, octave, ctx.currentTime, Math.min(durMs / 1000, 0.8), track.waveform, track.volume, polyScale);
+    }
+
+    // Нота лунає, доки клавішу утримують (як на справжньому піаніно), і згасає після відпускання
+    function startHeldTone(pitch, octave, waveform, volume, polyScale = 1) {
+      const freq = getNoteFrequency(pitch, octave);
+      if (!freq) return null;
+      try {
+        const ctx = getAudioContext();
+        const start = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = waveform || 'square';
+        osc.frequency.setValueAtTime(freq, start);
+        const peakGain = Math.max(0.001, (volume || 0.35) * (osc.type === 'square' ? 0.24 : 0.44) * polyScale);
+        gain.gain.setValueAtTime(0.0001, start);
+        gain.gain.linearRampToValueAtTime(peakGain, start + 0.012);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        const entry = { osc, gain };
+        activeOscNodes.push(entry);
+        osc.onended = () => {
+          const idx = activeOscNodes.indexOf(entry);
+          if (idx >= 0) activeOscNodes.splice(idx, 1);
+        };
+        osc.start(start);
+        return entry;
+      } catch (err) {
+        console.error('Помилка Web Audio API:', err);
+        return null;
+      }
+    }
+
+    function releaseHeldTone(entry) {
+      if (!entry || !audioCtx) return;
+      try {
+        const now = audioCtx.currentTime;
+        const g = entry.gain.gain;
+        g.cancelScheduledValues(now);
+        g.setValueAtTime(Math.max(0.0001, g.value), now);
+        g.exponentialRampToValueAtTime(0.0001, now + 0.06);
+        entry.osc.stop(now + 0.08);
+      } catch (err) {}
     }
 
     function playChordPreview(notes, duration, dotted) {
@@ -3257,16 +3335,41 @@
       els.btnClearChord.disabled = empty;
     }
 
-    const heldKeyboardCodes = new Map(); // code -> { pitch, octave }
-    const heldPointers = new Map();      // pointerId -> { pitch, octave }
-    const liveCapture = { notes: [], timerId: null, startedAt: 0 };
-    const CHORD_WINDOW_MS = 110;
-    const CHORD_MAX_WINDOW_MS = 220;
+    // Утримувані клавіші ПК ('key:<code>') і пальці/перо ('ptr:<pointerId>') — без обмеження кількості
+    const liveCapture = createLiveChordCapture();
+    const heldVoices = new Map(); // inputId -> звук, що лунає, поки клавіша утримується
+
+    function isLiveNoteHeld(pitch, octave) {
+      return Object.values(liveCapture.held).some(n => n.pitch === pitch && n.octave === octave);
+    }
+
+    function pressLiveInput(inputId, pitch, octave) {
+      releaseHeldTone(heldVoices.get(inputId));
+      const count = pressLiveChordNote(liveCapture, inputId, pitch, octave);
+      const track = getActiveTrack();
+      heldVoices.set(inputId, startHeldTone(pitch, octave, track.waveform, track.volume, 1 / Math.sqrt(count)));
+      syncHeldPianoKeyVisuals();
+    }
+
+    function releaseLiveInput(inputId) {
+      releaseHeldTone(heldVoices.get(inputId));
+      heldVoices.delete(inputId);
+      const batch = releaseLiveChordNote(liveCapture, inputId);
+      syncHeldPianoKeyVisuals();
+      if (batch) commitLiveChord(batch);
+    }
+
+    function releaseAllLiveInputs() {
+      heldVoices.forEach(v => releaseHeldTone(v));
+      heldVoices.clear();
+      const batch = releaseAllLiveChordNotes(liveCapture);
+      syncHeldPianoKeyVisuals();
+      if (batch) commitLiveChord(batch);
+    }
 
     function syncHeldPianoKeyVisuals() {
       const heldSet = new Set();
-      heldKeyboardCodes.forEach(n => heldSet.add(`${n.pitch}:${n.octave}`));
-      heldPointers.forEach(n => heldSet.add(`${n.pitch}:${n.octave}`));
+      Object.values(liveCapture.held).forEach(n => heldSet.add(`${n.pitch}:${n.octave}`));
       els.pianoKeyboard.querySelectorAll('.key-white, .key-black').forEach(el => {
         const k = `${el.dataset.pitch}:${el.dataset.octave}`;
         el.classList.toggle('active', heldSet.has(k));
@@ -3393,9 +3496,7 @@
       if (!keyEl) return;
       keyEl.classList.add('active');
       setTimeout(() => {
-        const stillHeld = Array.from(heldKeyboardCodes.values()).some(n => n.pitch === pitch && n.octave === octave) ||
-                          Array.from(heldPointers.values()).some(n => n.pitch === pitch && n.octave === octave);
-        if (!stillHeld) keyEl.classList.remove('active');
+        if (!isLiveNoteHeld(pitch, octave)) keyEl.classList.remove('active');
       }, Math.min(durationMs, 260));
     }
 
@@ -3503,37 +3604,7 @@
       }
     }
 
-    function addNoteToLiveCapture(pitch, octave) {
-      const exists = liveCapture.notes.some(n => n.pitch === pitch && n.octave === octave);
-      if (!exists) {
-        liveCapture.notes.push({ pitch: pitch, octave: octave });
-      }
-      const now = performance.now();
-      if (liveCapture.notes.length === 1 && liveCapture.startedAt === 0) {
-        liveCapture.startedAt = now;
-      }
-      if (liveCapture.timerId) {
-        clearTimeout(liveCapture.timerId);
-        liveCapture.timerId = null;
-      }
-      const elapsed = now - liveCapture.startedAt;
-      const delay = Math.min(CHORD_WINDOW_MS, Math.max(25, CHORD_MAX_WINDOW_MS - elapsed));
-      liveCapture.timerId = setTimeout(flushLiveCapture, delay);
-    }
-
-    function flushLiveCapture() {
-      if (liveCapture.timerId) {
-        clearTimeout(liveCapture.timerId);
-        liveCapture.timerId = null;
-      }
-      if (liveCapture.notes.length === 0) {
-        liveCapture.startedAt = 0;
-        return;
-      }
-      const batch = liveCapture.notes.slice();
-      liveCapture.notes = [];
-      liveCapture.startedAt = 0;
-
+    function commitLiveChord(batch) {
       if (state.mode === 'record') {
         commitChordToTracks(batch);
       } else {
@@ -3571,10 +3642,7 @@
       }
 
       // Сенсорне або перове натискання (мультитач двома руками)
-      heldPointers.set(e.pointerId, { pitch: pitch, octave: octave });
-      syncHeldPianoKeyVisuals();
-      playSinglePreviewNote(pitch, octave, state.currentDuration, state.currentDotted, heldPointers.size + heldKeyboardCodes.size);
-      addNoteToLiveCapture(pitch, octave);
+      pressLiveInput(`ptr:${e.pointerId}`, pitch, octave);
     }
 
     /* ==========================================================================
@@ -5810,27 +5878,12 @@
           flashPianoKey(mapped.pitch, mapped.octave, 180);
           return;
         }
-        heldKeyboardCodes.set(e.code, { pitch: mapped.pitch, octave: mapped.octave });
-        syncHeldPianoKeyVisuals();
-        playSinglePreviewNote(
-          mapped.pitch,
-          mapped.octave,
-          state.currentDuration,
-          state.currentDotted,
-          heldKeyboardCodes.size + heldPointers.size
-        );
-        addNoteToLiveCapture(mapped.pitch, mapped.octave);
+        pressLiveInput(`key:${e.code}`, mapped.pitch, mapped.octave);
       }
     });
 
     document.addEventListener('keyup', (e) => {
-      if (heldKeyboardCodes.has(e.code)) {
-        heldKeyboardCodes.delete(e.code);
-        syncHeldPianoKeyVisuals();
-        if (heldKeyboardCodes.size === 0 && heldPointers.size === 0 && liveCapture.notes.length > 0) {
-          flushLiveCapture();
-        }
-      }
+      releaseLiveInput(`key:${e.code}`);
       if ((e.key === 'Shift' || e.code === 'ShiftLeft' || e.code === 'ShiftRight') &&
           !state.chordInputMode && state.stagedChord.length > 0) {
         commitStagedChord();
@@ -5838,24 +5891,12 @@
     });
 
     function releaseTrackedPointer(e) {
-      if (!heldPointers.has(e.pointerId)) return;
-      heldPointers.delete(e.pointerId);
-      syncHeldPianoKeyVisuals();
-      if (heldPointers.size === 0 && heldKeyboardCodes.size === 0 && liveCapture.notes.length > 0) {
-        flushLiveCapture();
-      }
+      releaseLiveInput(`ptr:${e.pointerId}`);
     }
     document.addEventListener('pointerup', releaseTrackedPointer);
     document.addEventListener('pointercancel', releaseTrackedPointer);
 
-    window.addEventListener('blur', () => {
-      heldKeyboardCodes.clear();
-      heldPointers.clear();
-      syncHeldPianoKeyVisuals();
-      if (liveCapture.notes.length > 0) {
-        flushLiveCapture();
-      }
-    });
+    window.addEventListener('blur', releaseAllLiveInputs);
 
     /* ==========================================================================
        12. ІНІЦІАЛІЗАЦІЯ ПРИ ЗАВАНТАЖЕННІ

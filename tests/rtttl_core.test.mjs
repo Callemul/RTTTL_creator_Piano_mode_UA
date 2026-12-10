@@ -53,7 +53,8 @@ function loadCore() {
       getKeyboardLayoutMap, resolveKeyboardNote, buildPianoKeyHints,
       decomposeBeatsToRests, normalizeChordNotes, assignChordToTrackIndices, planChordStep,
       getDefaultAppSettings, sanitizeTrackSettingsList, extractSettingsFromState,
-      serializeSettingsExport, parseSettingsImport
+      serializeSettingsExport, parseSettingsImport,
+      createLiveChordCapture, pressLiveChordNote, releaseLiveChordNote, releaseAllLiveChordNotes
     };`,
     sandbox
   );
@@ -624,4 +625,41 @@ test('parseSettingsImport підтримує частковий JSON, кламп
   assert.throws(() => core.parseSettingsImport('[]'));
   assert.throws(() => core.parseSettingsImport(JSON.stringify({ format: 'other-app', settings: { bpm: 120 } })));
   assert.throws(() => core.parseSettingsImport(JSON.stringify({ unknownField: 123 })));
+});
+
+test('живий акорд: клавіша, натиснута під час утримання інших, додається до акорду без обмеження часу й кількості', () => {
+  // X і S утримуються, D натиснуто пізніше — усі три ноти в одному акорді
+  const cap = core.createLiveChordCapture();
+  assert.equal(core.pressLiveChordNote(cap, 'key:KeyX', 'd', 4), 1);
+  assert.equal(core.pressLiveChordNote(cap, 'key:KeyS', 'c#', 4), 2);
+  assert.equal(core.pressLiveChordNote(cap, 'key:KeyD', 'd#', 4), 3);
+  assert.equal(core.releaseLiveChordNote(cap, 'key:KeyD'), null);
+  assert.equal(core.releaseLiveChordNote(cap, 'key:KeyX'), null);
+  assert.deepEqual(plain(core.releaseLiveChordNote(cap, 'key:KeyS')), [
+    { pitch: 'd', octave: 4 }, { pitch: 'c#', octave: 4 }, { pitch: 'd#', octave: 4 }
+  ]);
+  assert.equal(core.releaseLiveChordNote(cap, 'key:KeyS'), null);
+
+  // 8 клавіш (клавіатура + мультитач) одночасно — жодна не губиться
+  const codes = ['KeyZ', 'KeyX', 'KeyC', 'KeyV', 'KeyB', 'KeyN', 'KeyM'];
+  codes.forEach((c, i) => core.pressLiveChordNote(cap, `key:${c}`, ['c', 'd', 'e', 'f', 'g', 'a', 'b'][i], 4));
+  core.pressLiveChordNote(cap, 'ptr:7', 'c', 5);
+  core.pressLiveChordNote(cap, 'ptr:8', 'c', 5); // та сама нота двома пальцями не дублюється
+  assert.equal(Object.keys(cap.held).length, 9);
+  codes.forEach(c => assert.equal(core.releaseLiveChordNote(cap, `key:${c}`), null));
+  assert.equal(core.releaseLiveChordNote(cap, 'ptr:7'), null);
+  assert.equal(core.releaseLiveChordNote(cap, 'ptr:8').length, 8);
+
+  // Окремі натискання (відпустив — натиснув) дають окремі ноти
+  core.pressLiveChordNote(cap, 'key:KeyZ', 'c', 4);
+  assert.equal(core.releaseLiveChordNote(cap, 'key:KeyZ').length, 1);
+  core.pressLiveChordNote(cap, 'key:KeyX', 'd', 4);
+  assert.deepEqual(plain(core.releaseLiveChordNote(cap, 'key:KeyX')), [{ pitch: 'd', octave: 4 }]);
+
+  // Втрата фокусу відпускає все й віддає зібраний акорд
+  core.pressLiveChordNote(cap, 'key:KeyZ', 'c', 4);
+  core.pressLiveChordNote(cap, 'key:KeyC', 'e', 4);
+  assert.equal(core.releaseAllLiveChordNotes(cap).length, 2);
+  assert.deepEqual(plain(cap), { held: {}, notes: [] });
+  assert.equal(core.releaseAllLiveChordNotes(cap), null);
 });
