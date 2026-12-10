@@ -308,6 +308,61 @@
       border-color: var(--danger-hover);
     }
 
+    .btn-soft-danger {
+      background: #fef2f2;
+      color: #b91c1c;
+      border-color: #fca5a5;
+    }
+
+    .btn-soft-danger:hover:not(:disabled) {
+      background: #fee2e2;
+      border-color: #f87171;
+    }
+
+    .btn-soft-warning {
+      background: #fffbeb;
+      color: #b45309;
+      border-color: #fcd34d;
+    }
+
+    .btn-soft-warning:hover:not(:disabled) {
+      background: #fef3c7;
+      border-color: #f59e0b;
+    }
+
+    .btn-soft-info {
+      background: #f0f9ff;
+      color: #0369a1;
+      border-color: #7dd3fc;
+    }
+
+    .btn-soft-info:hover:not(:disabled) {
+      background: #e0f2fe;
+      border-color: #38bdf8;
+    }
+
+    .btn-soft-violet {
+      background: #f5f3ff;
+      color: #6d28d9;
+      border-color: #c4b5fd;
+    }
+
+    .btn-soft-violet:hover:not(:disabled) {
+      background: #ede9fe;
+      border-color: #a78bfa;
+    }
+
+    .btn-icon {
+      width: 1.1em;
+      height: 1.1em;
+      flex-shrink: 0;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
     .btn-active {
       background: var(--primary);
       color: #ffffff;
@@ -1379,7 +1434,7 @@
       <div class="app-title">
         <h1>Редактор мелодій RTTTL для BBC micro:bit</h1>
         <p>Українські ноти (До, Ре, Мі...), до 4 треків одночасно та інтерактивний нотний стан</p>
-        <p class="app-build" title="Номер і час збірки сторінки: оновлюються автоматично з кожним комітом">Збірка №6 · 10.12.2026 19:10</p>
+        <p class="app-build" title="Номер і час збірки сторінки: оновлюються автоматично з кожним комітом">Збірка №7 · 10.12.2026 19:14</p>
       </div>
       <div class="header-actions">
         <div class="view-switcher" role="group" aria-label="Режим відображення">
@@ -1397,10 +1452,10 @@
       <div class="section-title">
         <span>1. Налаштування мелодії та редактора (заголовок RTTTL і профіль)</span>
         <div class="btn-group">
-          <button type="button" class="btn btn-sm" id="btnExportSettingsFile" title="Зберегти всі налаштування редактора та розкладку клавіш у JSON-файл">⬇ Експорт налаштувань (.json)</button>
-          <button type="button" class="btn btn-sm" id="btnCopySettingsJson" title="Скопіювати всі налаштування в JSON у буфер обміну">📋 Копіювати JSON</button>
-          <button type="button" class="btn btn-sm" id="btnImportSettingsFile" title="Завантажити налаштування з файлу .json">⬆ Імпорт (.json)</button>
-          <button type="button" class="btn btn-sm" id="btnOpenSettingsJsonPanel" title="Показати або приховати JSON усіх налаштувань">⚙ JSON / Скинути</button>
+          <button type="button" class="btn btn-sm btn-soft-info" data-icon="download" id="btnExportSettingsFile" title="Зберегти всі налаштування редактора та розкладку клавіш у JSON-файл">Експорт налаштувань (.json)</button>
+          <button type="button" class="btn btn-sm btn-soft-info" data-icon="copy" id="btnCopySettingsJson" title="Скопіювати всі налаштування в JSON у буфер обміну">Копіювати JSON</button>
+          <button type="button" class="btn btn-sm btn-soft-info" data-icon="upload" id="btnImportSettingsFile" title="Завантажити налаштування з файлу .json">Імпорт (.json)</button>
+          <button type="button" class="btn btn-sm btn-soft-violet" data-icon="sliders" id="btnOpenSettingsJsonPanel" title="Показати або приховати JSON усіх налаштувань">JSON / Скинути</button>
         </div>
       </div>
       <div class="grid-settings">
@@ -1471,11 +1526,11 @@
         </p>
         <textarea id="settingsJsonTextarea" class="settings-json-textarea" spellcheck="false" placeholder='{"format":"rtttl-piano-settings","version":1,"settings":{...}}'></textarea>
         <div class="settings-export-actions">
-          <button type="button" class="btn btn-primary btn-sm" id="btnDownloadSettingsJson">⬇ Завантажити .json</button>
-          <button type="button" class="btn btn-sm" id="btnCopySettingsJsonPanel">📋 Копіювати JSON</button>
-          <button type="button" class="btn btn-success btn-sm" id="btnApplySettingsJson">✓ Застосувати JSON</button>
-          <button type="button" class="btn btn-sm" id="btnPickSettingsFile">📂 Імпорт із файлу</button>
-          <button type="button" class="btn btn-danger btn-sm" id="btnResetSettings">↺ Скинути за замовчуванням</button>
+          <button type="button" class="btn btn-primary btn-sm" data-icon="download" id="btnDownloadSettingsJson">Завантажити .json</button>
+          <button type="button" class="btn btn-sm btn-soft-info" data-icon="copy" id="btnCopySettingsJsonPanel">Копіювати JSON</button>
+          <button type="button" class="btn btn-success btn-sm" data-icon="check" id="btnApplySettingsJson">Застосувати JSON</button>
+          <button type="button" class="btn btn-sm btn-soft-info" data-icon="folder" id="btnPickSettingsFile">Імпорт із файлу</button>
+          <button type="button" class="btn btn-danger btn-sm" data-icon="reset" id="btnResetSettings">Скинути за замовчуванням</button>
           <span id="settingsStatusMsg" class="status-msg"></span>
         </div>
       </div>
@@ -1485,7 +1540,7 @@
     <section class="card">
       <div class="section-title">
         <span>2. Треки / Голоси (до 4 одночасно: Сопрано, Альт, Тенор, Бас)</span>
-        <button type="button" class="btn btn-primary btn-sm" id="btnAddTrack">+ Додати трек</button>
+        <button type="button" class="btn btn-primary btn-sm" data-icon="plus" id="btnAddTrack">Додати трек</button>
       </div>
       <div class="tracks-list" id="tracksList"></div>
       <div class="tracks-sync-hint" id="tracksSyncHint"></div>
@@ -1535,8 +1590,8 @@
           З крапкою (.)
         </button>
 
-        <button type="button" class="btn btn-sm" id="btnAddPause">
-          + Пауза
+        <button type="button" class="btn btn-sm" data-icon="pause" id="btnAddPause">
+          Пауза
         </button>
 
         <div class="divider"></div>
@@ -1548,15 +1603,15 @@
 
         <div class="divider"></div>
 
-        <button type="button" class="btn btn-sm" id="btnChordMode" title="Зібрати акорд мишкою (до 4 нот) і додати одним кроком. Або утримуйте Shift + клік">
-          🎹 Акорд (до 4 нот)
+        <button type="button" class="btn btn-sm" data-icon="piano" id="btnChordMode" title="Зібрати акорд мишкою (до 4 нот) і додати одним кроком. Або утримуйте Shift + клік">
+          Акорд (до 4 нот)
         </button>
       </div>
 
       <div class="audio-controls">
-        <button type="button" class="btn btn-success" id="btnPlayAll">▶ Грати всі треки</button>
-        <button type="button" class="btn btn-primary btn-sm" id="btnPlayActive">▶ Тільки активний</button>
-        <button type="button" class="btn btn-danger" id="btnStop" disabled>■ Стоп</button>
+        <button type="button" class="btn btn-success" data-icon="play" id="btnPlayAll">Грати всі треки</button>
+        <button type="button" class="btn btn-primary btn-sm" data-icon="play" id="btnPlayActive">Тільки активний</button>
+        <button type="button" class="btn btn-danger" data-icon="stop" id="btnStop" disabled>Стоп</button>
 
         <div class="divider"></div>
 
@@ -1582,7 +1637,7 @@
               <option value="custom">Своя — призначити клавіші</option>
             </select>
           </label>
-          <button type="button" class="btn btn-sm" id="btnKeyBindMode" title="Натисніть, щоб самостійно призначити клавіші ПК на ноти піаніно">⌨️ Призначити клавіші</button>
+          <button type="button" class="btn btn-sm btn-soft-violet" data-icon="keyboard" id="btnKeyBindMode" title="Натисніть, щоб самостійно призначити клавіші ПК на ноти піаніно">Призначити клавіші</button>
           <label style="font-size: 0.84rem; font-weight: 600; color: var(--text-muted);">
             Базова октава (ПК):
             <select id="kbOctaveSelect" style="padding: 4px 8px; margin-left: 4px;">
@@ -1606,11 +1661,11 @@
           <span id="keyBindPrompt">Клікніть по клавіші піаніно нижче, щоб призначити їй клавішу на клавіатурі ПК.</span>
         </div>
         <div class="keybind-actions">
-          <button type="button" class="btn btn-xs" id="btnKeyBindCopyOld" title="Скопіювати стару розкладку (A–K) у свою для подальшого редагування">Заповнити зі Старої (A–K)</button>
-          <button type="button" class="btn btn-xs" id="btnKeyBindCopyNew" title="Скопіювати нову розкладку (2 руки) у свою для подальшого редагування">Заповнити з Нової (2 руки)</button>
-          <button type="button" class="btn btn-xs" id="btnKeyBindUnbind" disabled>Прибрати з ноти</button>
-          <button type="button" class="btn btn-xs" id="btnKeyBindClear">Очистити всі</button>
-          <button type="button" class="btn btn-success btn-xs" id="btnKeyBindDone">✓ Готово</button>
+          <button type="button" class="btn btn-xs btn-soft-info" data-icon="copy" id="btnKeyBindCopyOld" title="Скопіювати стару розкладку (A–K) у свою для подальшого редагування">Заповнити зі Старої (A–K)</button>
+          <button type="button" class="btn btn-xs btn-soft-info" data-icon="copy" id="btnKeyBindCopyNew" title="Скопіювати нову розкладку (2 руки) у свою для подальшого редагування">Заповнити з Нової (2 руки)</button>
+          <button type="button" class="btn btn-xs btn-soft-warning" data-icon="x" id="btnKeyBindUnbind" disabled>Прибрати з ноти</button>
+          <button type="button" class="btn btn-xs btn-soft-danger" data-icon="trash" id="btnKeyBindClear">Очистити всі</button>
+          <button type="button" class="btn btn-success btn-xs" data-icon="check" id="btnKeyBindDone">Готово</button>
         </div>
       </div>
 
@@ -1620,9 +1675,9 @@
           <div class="chord-staged-list" id="chordStagedList"></div>
         </div>
         <div class="chord-builder-actions">
-          <button type="button" class="btn btn-sm" id="btnPreviewChord" disabled>▶ Прослухати</button>
-          <button type="button" class="btn btn-success btn-sm" id="btnCommitChord" disabled>✓ Додати акорд (Enter)</button>
-          <button type="button" class="btn btn-sm" id="btnClearChord" disabled>Очистити (Esc)</button>
+          <button type="button" class="btn btn-primary btn-sm" data-icon="play" id="btnPreviewChord" disabled>Прослухати</button>
+          <button type="button" class="btn btn-success btn-sm" data-icon="check" id="btnCommitChord" disabled>Додати акорд (Enter)</button>
+          <button type="button" class="btn btn-sm btn-soft-danger" data-icon="trash" id="btnClearChord" disabled>Очистити (Esc)</button>
         </div>
       </div>
 
@@ -1683,15 +1738,15 @@
           <span>(<span id="noteCount">0</span> нот)</span>
         </div>
         <div class="btn-group">
-          <button type="button" class="btn btn-sm" id="btnPitchUp" disabled title="Підвищити вибрану ноту на півтон (стрілка вгору)">↑ Півтон</button>
-          <button type="button" class="btn btn-sm" id="btnPitchDown" disabled title="Знизити вибрану ноту на півтон (стрілка вниз)">↓ Півтон</button>
-          <button type="button" class="btn btn-sm" id="btnMoveLeft" disabled title="Перемістити вибрану ноту вліво">← Вліво</button>
-          <button type="button" class="btn btn-sm" id="btnMoveRight" disabled title="Перемістити вибрану ноту вправо">Вправо →</button>
-          <button type="button" class="btn btn-sm" id="btnDeleteSelected" disabled>Видалити вибрану</button>
-          <button type="button" class="btn btn-sm" id="btnDeselect" disabled>Зняти виділення</button>
+          <button type="button" class="btn btn-sm btn-soft-violet" data-icon="up" id="btnPitchUp" disabled title="Підвищити вибрану ноту на півтон (стрілка вгору)">Півтон</button>
+          <button type="button" class="btn btn-sm btn-soft-violet" data-icon="down" id="btnPitchDown" disabled title="Знизити вибрану ноту на півтон (стрілка вниз)">Півтон</button>
+          <button type="button" class="btn btn-sm btn-soft-info" data-icon="left" id="btnMoveLeft" disabled title="Перемістити вибрану ноту вліво">Вліво</button>
+          <button type="button" class="btn btn-sm btn-soft-info" data-icon="right" data-icon-end id="btnMoveRight" disabled title="Перемістити вибрану ноту вправо">Вправо</button>
+          <button type="button" class="btn btn-sm btn-soft-danger" data-icon="trash" id="btnDeleteSelected" disabled>Видалити вибрану</button>
+          <button type="button" class="btn btn-sm" data-icon="deselect" id="btnDeselect" disabled>Зняти виділення</button>
           <div class="divider" style="height: 24px;"></div>
-          <button type="button" class="btn btn-sm" id="btnUndo" disabled>↩ Крок назад</button>
-          <button type="button" class="btn btn-sm" id="btnClear" disabled>Очистити трек</button>
+          <button type="button" class="btn btn-sm btn-soft-warning" data-icon="undo" id="btnUndo" disabled>Крок назад</button>
+          <button type="button" class="btn btn-sm btn-danger" data-icon="trash" id="btnClear" disabled>Очистити трек</button>
         </div>
       </div>
 
@@ -1710,9 +1765,9 @@
       </label>
       <textarea id="rtttlOutput" class="rtttl-textarea" spellcheck="false" placeholder="Назва:d=4,o=5,b=120:c,d,e,f,g"></textarea>
       <div class="rtttl-actions">
-        <button type="button" class="btn btn-primary" id="btnCopyAllRtttl">Копіювати всі треки</button>
-        <button type="button" class="btn" id="btnPasteRtttl">Вставити з буфера</button>
-        <button type="button" class="btn" id="btnLoadRtttl">Завантажити з RTTTL</button>
+        <button type="button" class="btn btn-primary" data-icon="copy" id="btnCopyAllRtttl">Копіювати всі треки</button>
+        <button type="button" class="btn btn-soft-info" data-icon="paste" id="btnPasteRtttl">Вставити з буфера</button>
+        <button type="button" class="btn btn-soft-info" data-icon="upload" id="btnLoadRtttl">Завантажити з RTTTL</button>
         <span id="statusMsg" class="status-msg"></span>
       </div>
     </section>
@@ -3809,9 +3864,10 @@
         if (state.tracks.length > 1) {
           const btnDel = document.createElement('button');
           btnDel.type = 'button';
-          btnDel.className = 'btn btn-xs';
-          btnDel.textContent = '✕';
+          btnDel.className = 'btn btn-xs btn-soft-danger';
+          btnDel.appendChild(createButtonIcon('trash'));
           btnDel.title = 'Видалити трек';
+          btnDel.setAttribute('aria-label', 'Видалити трек');
           btnDel.addEventListener('click', () => removeTrack(track.id));
           controls.appendChild(btnDel);
         }
@@ -4822,8 +4878,9 @@
 
         const copyBtn = document.createElement('button');
         copyBtn.type = 'button';
-        copyBtn.className = 'btn btn-sm';
-        copyBtn.textContent = 'Копіювати';
+        copyBtn.className = 'btn btn-sm btn-soft-info';
+        copyBtn.appendChild(createButtonIcon('copy'));
+        copyBtn.appendChild(document.createTextNode('Копіювати'));
         copyBtn.addEventListener('click', () => copyTextCompat(input.value, input));
         topRow.appendChild(copyBtn);
 
@@ -5935,8 +5992,55 @@
     window.addEventListener('blur', releaseAllLiveInputs);
 
     /* ==========================================================================
+       11б. ІКОНКИ КНОПОК (data-icon="назва")
+       ========================================================================== */
+    const BUTTON_ICONS = {
+      trash: '<path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/>',
+      undo: '<path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>',
+      up: '<path d="M12 19V5"/><path d="M5 12l7-7 7 7"/>',
+      down: '<path d="M12 5v14"/><path d="M19 12l-7 7-7-7"/>',
+      left: '<path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/>',
+      right: '<path d="M5 12h14"/><path d="M12 5l7 7-7 7"/>',
+      x: '<path d="M18 6L6 18M6 6l12 12"/>',
+      plus: '<path d="M12 5v14M5 12h14"/>',
+      check: '<path d="M5 12l5 5L20 7"/>',
+      play: '<path d="M7 4v16l13-8z" fill="currentColor"/>',
+      stop: '<rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor"/>',
+      pause: '<rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor"/>',
+      copy: '<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/>',
+      paste: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9z"/><path d="M9 12h6M9 16h4"/>',
+      download: '<path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/>',
+      upload: '<path d="M12 15V3"/><path d="M7 8l5-5 5 5"/><path d="M5 21h14"/>',
+      folder: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+      reset: '<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/>',
+      sliders: '<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',
+      keyboard: '<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/>',
+      piano: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M9 5v14M15 5v14"/>',
+      deselect: '<rect x="4" y="4" width="16" height="16" rx="2" stroke-dasharray="3 3"/>'
+    };
+
+    function createButtonIcon(name) {
+      const path = BUTTON_ICONS[name];
+      if (!path) return null;
+      const wrap = document.createElement('span');
+      wrap.innerHTML = '<svg class="btn-icon" viewBox="0 0 24 24" aria-hidden="true">' + path + '</svg>';
+      return wrap.firstChild;
+    }
+
+    function applyButtonIcons(root) {
+      root.querySelectorAll('[data-icon]').forEach(btn => {
+        if (btn.querySelector('.btn-icon')) return;
+        const icon = createButtonIcon(btn.dataset.icon);
+        if (!icon) return;
+        if (btn.hasAttribute('data-icon-end')) btn.appendChild(icon);
+        else btn.insertBefore(icon, btn.firstChild);
+      });
+    }
+
+    /* ==========================================================================
        12. ІНІЦІАЛІЗАЦІЯ ПРИ ЗАВАНТАЖЕННІ
        ========================================================================== */
+    applyButtonIcons(document);
     renderPiano();
     els.presetSelect.value = 'ode';
     loadPresetByKey('ode', false);
