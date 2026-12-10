@@ -1,0 +1,3 @@
+#!/bin/sh
+# Автоматичний номер і дата збірки сторінки. Вмикається один раз: git config core.hooksPath .githooks
+exec node "$(git rev-parse --show-toplevel)/.githooks/bump-build.mjs"

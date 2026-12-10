@@ -21,6 +21,8 @@ param(
 # ---------------------------------------------------------------------------
 $ProjectChecks = @(
     { node --test tests/rtttl_core.test.mjs }
+    { node --test tests/build_version.test.mjs }
+    { if ((git config --get core.hooksPath) -ne '.githooks') { throw 'Хук номера збірки вимкнено: git config core.hooksPath .githooks' } }
 )
 
 # Імена файлів, схожих на секрети (шаблони -like, регістр не важить).
