@@ -1434,7 +1434,7 @@
       <div class="app-title">
         <h1>Редактор мелодій RTTTL для BBC micro:bit</h1>
         <p>Українські ноти (До, Ре, Мі...), до 4 треків одночасно та інтерактивний нотний стан</p>
-        <p class="app-build" title="Номер і час збірки сторінки: оновлюються автоматично з кожним комітом">Збірка №8 · 10.12.2026 19:19</p>
+        <p class="app-build" title="Номер і час збірки сторінки: оновлюються автоматично з кожним комітом">Збірка №9 · 10.12.2026 19:21</p>
       </div>
       <div class="header-actions">
         <div class="view-switcher" role="group" aria-label="Режим відображення">
@@ -3054,7 +3054,8 @@
       playheadBeat: null,
       staffHover: null,
       flashedNoteIdx: {},       // { [trackId]: індекс щойно доданої ноти }
-      staffAutoScroll: false
+      staffAutoScroll: false,
+      staffScrollToSelected: false
     };
     state.activeTrackId = state.tracks[0].id;
     let chordUndoStack = [];
@@ -4362,6 +4363,7 @@
       });
 
       let autoScrollX = null;
+      let selectedX = null;
 
       // Наскрізні тактові риски в режимі партитури
       let yCursor = 0;
@@ -4476,6 +4478,7 @@
           const isPlay = ev.index === playingIdx;
           const isNew = isNoteFlashed(state.flashedNoteIdx, track.id, ev.index);
           if (isNew && (autoScrollX === null || x > autoScrollX)) autoScrollX = x;
+          if (isSel) selectedX = x;
           const isFlashed = !isPlay && !isSel && n.pitch !== 'p' && isNew;
           const noteColor = isPlay ? '#d97706' : (isSel ? '#2563eb' : (isFlashed ? '#0284c7' : (isActive ? '#0f172a' : track.color)));
 
@@ -4704,6 +4707,13 @@
         state.staffAutoScroll = false;
         els.staffScroll.scrollLeft = getAutoScrollLeft(autoScrollX, els.staffScroll.scrollLeft, els.staffScroll.clientWidth);
       }
+
+      if (state.staffScrollToSelected) {
+        state.staffScrollToSelected = false;
+        if (selectedX !== null) {
+          els.staffScroll.scrollLeft = getAutoScrollLeft(selectedX, els.staffScroll.scrollLeft, els.staffScroll.clientWidth);
+        }
+      }
     }
 
     /* ==========================================================================
@@ -4801,10 +4811,15 @@
         span.textContent = tok;
         span.title = 'Клікніть, щоб вибрати та прослухати ноту';
         span.addEventListener('click', () => {
+          state.staffScrollToSelected = true;
           if (state.activeTrackId !== track.id) {
             setActiveTrack(track.id);
           }
           selectNoteAt(idx, true);
+          if (state.staffScrollToSelected && state.viewMode !== 'piano') {
+            renderStaff();
+          }
+          state.staffScrollToSelected = false;
         });
         tokensRow.appendChild(span);
       });
