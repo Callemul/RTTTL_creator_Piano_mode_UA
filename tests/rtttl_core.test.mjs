@@ -627,39 +627,65 @@ test('parseSettingsImport підтримує частковий JSON, кламп
   assert.throws(() => core.parseSettingsImport(JSON.stringify({ unknownField: 123 })));
 });
 
-test('живий акорд: клавіша, натиснута під час утримання інших, додається до акорду без обмеження часу й кількості', () => {
-  // X і S утримуються, D натиснуто пізніше — усі три ноти в одному акорді
-  const cap = core.createLiveChordCapture();
-  assert.equal(core.pressLiveChordNote(cap, 'key:KeyX', 'd', 4), 1);
-  assert.equal(core.pressLiveChordNote(cap, 'key:KeyS', 'c#', 4), 2);
-  assert.equal(core.pressLiveChordNote(cap, 'key:KeyD', 'd#', 4), 3);
-  assert.equal(core.releaseLiveChordNote(cap, 'key:KeyD'), null);
-  assert.equal(core.releaseLiveChordNote(cap, 'key:KeyX'), null);
-  assert.deepEqual(plain(core.releaseLiveChordNote(cap, 'key:KeyS')), [
-    { pitch: 'd', octave: 4 }, { pitch: 'c#', octave: 4 }, { pitch: 'd#', octave: 4 }
-  ]);
-  assert.equal(core.releaseLiveChordNote(cap, 'key:KeyS'), null);
+test('живий ввід: акорди без обмеження кількості клавіш, а звичайний набір мелодії не склеюється', () => {
+  const press = (cap, id, pitch, oct, t) => core.pressLiveChordNote(cap, id, pitch, oct, t);
+  const rel = (cap, id, t) => plain(core.releaseLiveChordNote(cap, id, t));
 
-  // 8 клавіш (клавіатура + мультитач) одночасно — жодна не губиться
+  // X і S утримуються, D натиснуто через 600 мс — один акорд, хоч би яку клавішу відпустили першою
+  for (const order of [['KeyD', 'KeyX', 'KeyS'], ['KeyX', 'KeyS', 'KeyD'], ['KeyS', 'KeyD', 'KeyX']]) {
+    const cap = core.createLiveChordCapture();
+    press(cap, 'key:KeyX', 'd', 4, 0);
+    press(cap, 'key:KeyS', 'c#', 4, 20);
+    assert.equal(press(cap, 'key:KeyD', 'd#', 4, 600), 3);
+    assert.deepEqual(rel(cap, `key:${order[0]}`, 900), []);
+    assert.deepEqual(rel(cap, `key:${order[1]}`, 910), []);
+    const out = rel(cap, `key:${order[2]}`, 920);
+    assert.equal(out.length, 1);
+    assert.deepEqual(out[0].map(n => n.pitch).sort(), ['c#', 'd', 'd#']);
+  }
+
+  // Коротко натиснута D, поки X і S утримуються, теж входить в акорд
+  const tap = core.createLiveChordCapture();
+  press(tap, 'key:KeyX', 'd', 4, 0);
+  press(tap, 'key:KeyS', 'c#', 4, 10);
+  press(tap, 'key:KeyD', 'd#', 4, 500);
+  assert.deepEqual(rel(tap, 'key:KeyD', 560), []);
+  rel(tap, 'key:KeyX', 900);
+  assert.equal(rel(tap, 'key:KeyS', 905)[0].length, 3);
+
+  // 7 клавіш + 2 пальці одночасно — жодна нота не губиться (та сама нота двома пальцями не дублюється)
+  const many = core.createLiveChordCapture();
   const codes = ['KeyZ', 'KeyX', 'KeyC', 'KeyV', 'KeyB', 'KeyN', 'KeyM'];
-  codes.forEach((c, i) => core.pressLiveChordNote(cap, `key:${c}`, ['c', 'd', 'e', 'f', 'g', 'a', 'b'][i], 4));
-  core.pressLiveChordNote(cap, 'ptr:7', 'c', 5);
-  core.pressLiveChordNote(cap, 'ptr:8', 'c', 5); // та сама нота двома пальцями не дублюється
-  assert.equal(Object.keys(cap.held).length, 9);
-  codes.forEach(c => assert.equal(core.releaseLiveChordNote(cap, `key:${c}`), null));
-  assert.equal(core.releaseLiveChordNote(cap, 'ptr:7'), null);
-  assert.equal(core.releaseLiveChordNote(cap, 'ptr:8').length, 8);
+  codes.forEach((c, i) => press(many, `key:${c}`, ['c', 'd', 'e', 'f', 'g', 'a', 'b'][i], 4, i * 10));
+  press(many, 'ptr:7', 'c', 5, 70);
+  assert.equal(press(many, 'ptr:8', 'c', 5, 75), 9);
+  codes.forEach(c => assert.deepEqual(rel(many, `key:${c}`, 500), []));
+  assert.deepEqual(rel(many, 'ptr:7', 510), []);
+  const big = rel(many, 'ptr:8', 520);
+  assert.equal(big.length, 1);
+  assert.equal(big[0].length, 8);
 
-  // Окремі натискання (відпустив — натиснув) дають окремі ноти
-  core.pressLiveChordNote(cap, 'key:KeyZ', 'c', 4);
-  assert.equal(core.releaseLiveChordNote(cap, 'key:KeyZ').length, 1);
-  core.pressLiveChordNote(cap, 'key:KeyX', 'd', 4);
-  assert.deepEqual(plain(core.releaseLiveChordNote(cap, 'key:KeyX')), [{ pitch: 'd', octave: 4 }]);
+  // Набір мелодії «внахлест»: наступна клавіша натиснута за 40 мс до відпускання попередньої — окремі ноти по порядку
+  const legato = core.createLiveChordCapture();
+  const melody = [['KeyZ', 'c'], ['KeyX', 'd'], ['KeyC', 'e'], ['KeyV', 'f'], ['KeyB', 'g']];
+  const got = [];
+  melody.forEach(([code, pitch], i) => {
+    press(legato, `key:${code}`, pitch, 4, i * 160);
+    if (i > 0) rel(legato, `key:${melody[i - 1][0]}`, i * 160 + 40).forEach(b => got.push(b));
+  });
+  rel(legato, 'key:KeyB', 4 * 160 + 120).forEach(b => got.push(b));
+  assert.deepEqual(got.map(b => b.map(n => n.pitch)), [['c'], ['d'], ['e'], ['f'], ['g']]);
 
-  // Втрата фокусу відпускає все й віддає зібраний акорд
-  core.pressLiveChordNote(cap, 'key:KeyZ', 'c', 4);
-  core.pressLiveChordNote(cap, 'key:KeyC', 'e', 4);
-  assert.equal(core.releaseAllLiveChordNotes(cap).length, 2);
-  assert.deepEqual(plain(cap), { held: {}, notes: [] });
-  assert.equal(core.releaseAllLiveChordNotes(cap), null);
+  // Звичайні окремі натискання — окремі ноти
+  const solo = core.createLiveChordCapture();
+  press(solo, 'key:KeyZ', 'c', 4, 0);
+  assert.deepEqual(rel(solo, 'key:KeyZ', 100), [[{ pitch: 'c', octave: 4 }]]);
+
+  // Втрата фокусу відпускає все й віддає зібране
+  const blur = core.createLiveChordCapture();
+  press(blur, 'key:KeyZ', 'c', 4, 0);
+  press(blur, 'key:KeyC', 'e', 4, 10);
+  assert.equal(plain(core.releaseAllLiveChordNotes(blur, 50))[0].length, 2);
+  assert.deepEqual(plain(blur.held), {});
+  assert.deepEqual(plain(blur.entries), []);
 });

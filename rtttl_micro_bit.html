@@ -1379,7 +1379,7 @@
       <div class="app-title">
         <h1>Редактор мелодій RTTTL для BBC micro:bit</h1>
         <p>Українські ноти (До, Ре, Мі...), до 4 треків одночасно та інтерактивний нотний стан</p>
-        <p class="app-build" title="Номер і час збірки сторінки: оновлюються автоматично з кожним комітом">Збірка №5 · 10.12.2026 19:05</p>
+        <p class="app-build" title="Номер і час збірки сторінки: оновлюються автоматично з кожним комітом">Збірка №6 · 10.12.2026 19:10</p>
       </div>
       <div class="header-actions">
         <div class="view-switcher" role="group" aria-label="Режим відображення">
@@ -2857,34 +2857,70 @@
       };
     }
 
-    // Живий ввід акорду: усі ноти, натиснуті, поки утримується хоч одна клавіша, — один акорд.
-    // Акорд віддається, коли відпущено останню клавішу.
+    // Живий ввід (клавіші ПК і пальці) без обмеження кількості одночасних натискань.
+    // Дві ноти — один акорд, якщо:
+    //  - натиснуті майже разом (LIVE_CHORD_WINDOW_MS), або
+    //  - одну натиснули й відпустили, поки іншу, натиснуту раніше, утримують, або
+    //  - раніша нота утримується ще щонайменше LIVE_CHORD_HOLD_MS після натискання пізнішої.
+    // Інакше (звичайний набір мелодії, коли наступну клавішу тиснуть трохи раніше, ніж відпускають
+    // попередню) — окремі ноти. Акорди віддаються в порядку натискання, коли всі їхні клавіші відпущено.
+    const LIVE_CHORD_WINDOW_MS = 80;
+    const LIVE_CHORD_HOLD_MS = 150;
+
     function createLiveChordCapture() {
-      return { held: {}, notes: [] };
+      return { held: {}, entries: [], nextGroup: 1 };
     }
 
-    function pressLiveChordNote(capture, inputId, pitch, octave) {
-      capture.held[inputId] = { pitch: pitch, octave: octave };
-      if (!capture.notes.some(n => n.pitch === pitch && n.octave === octave)) {
-        capture.notes.push({ pitch: pitch, octave: octave });
-      }
+    function mergeLiveChordGroups(capture, fromGroup, toGroup) {
+      if (fromGroup === toGroup) return;
+      capture.entries.forEach(e => { if (e.group === fromGroup) e.group = toGroup; });
+    }
+
+    function pressLiveChordNote(capture, inputId, pitch, octave, now) {
+      const entry = { inputId: inputId, pitch: pitch, octave: octave, pressedAt: now, releasedAt: null, group: capture.nextGroup++ };
+      capture.entries.push(entry);
+      Object.values(capture.held).forEach(h => {
+        if (now - h.pressedAt <= LIVE_CHORD_WINDOW_MS) mergeLiveChordGroups(capture, h.group, entry.group);
+      });
+      capture.held[inputId] = entry;
       return Object.keys(capture.held).length;
     }
 
-    function releaseLiveChordNote(capture, inputId) {
-      if (!Object.prototype.hasOwnProperty.call(capture.held, inputId)) return null;
-      delete capture.held[inputId];
-      if (Object.keys(capture.held).length > 0 || capture.notes.length === 0) return null;
-      const batch = capture.notes;
-      capture.notes = [];
-      return batch;
+    function takeFinishedLiveChords(capture) {
+      const order = [];
+      capture.entries.forEach(e => { if (!order.includes(e.group)) order.push(e.group); });
+      const batches = [];
+      for (const group of order) {
+        const members = capture.entries.filter(e => e.group === group);
+        if (members.some(e => e.releasedAt === null)) break;
+        const notes = [];
+        members.forEach(e => {
+          if (!notes.some(n => n.pitch === e.pitch && n.octave === e.octave)) notes.push({ pitch: e.pitch, octave: e.octave });
+        });
+        batches.push(notes);
+        capture.entries = capture.entries.filter(e => e.group !== group);
+      }
+      return batches;
     }
 
-    function releaseAllLiveChordNotes(capture) {
-      capture.held = {};
-      const batch = capture.notes;
-      capture.notes = [];
-      return batch.length > 0 ? batch : null;
+    function releaseLiveChordNote(capture, inputId, now) {
+      const entry = capture.held[inputId];
+      if (!entry) return [];
+      delete capture.held[inputId];
+      entry.releasedAt = now;
+      Object.values(capture.held).forEach(h => {
+        const linked = h.pressedAt <= entry.pressedAt ||
+          h.pressedAt - entry.pressedAt <= LIVE_CHORD_WINDOW_MS ||
+          now - h.pressedAt >= LIVE_CHORD_HOLD_MS;
+        if (linked) mergeLiveChordGroups(capture, entry.group, h.group);
+      });
+      return takeFinishedLiveChords(capture);
+    }
+
+    function releaseAllLiveChordNotes(capture, now) {
+      let batches = [];
+      Object.keys(capture.held).forEach(id => { batches = batches.concat(releaseLiveChordNote(capture, id, now)); });
+      return batches;
     }
 
     /* === CORE_LOGIC_END === */
@@ -3344,8 +3380,8 @@
     }
 
     function pressLiveInput(inputId, pitch, octave) {
-      releaseHeldTone(heldVoices.get(inputId));
-      const count = pressLiveChordNote(liveCapture, inputId, pitch, octave);
+      if (liveCapture.held[inputId]) releaseLiveInput(inputId);
+      const count = pressLiveChordNote(liveCapture, inputId, pitch, octave, performance.now());
       const track = getActiveTrack();
       heldVoices.set(inputId, startHeldTone(pitch, octave, track.waveform, track.volume, 1 / Math.sqrt(count)));
       syncHeldPianoKeyVisuals();
@@ -3354,17 +3390,17 @@
     function releaseLiveInput(inputId) {
       releaseHeldTone(heldVoices.get(inputId));
       heldVoices.delete(inputId);
-      const batch = releaseLiveChordNote(liveCapture, inputId);
+      const batches = releaseLiveChordNote(liveCapture, inputId, performance.now());
       syncHeldPianoKeyVisuals();
-      if (batch) commitLiveChord(batch);
+      batches.forEach(commitLiveChord);
     }
 
     function releaseAllLiveInputs() {
       heldVoices.forEach(v => releaseHeldTone(v));
       heldVoices.clear();
-      const batch = releaseAllLiveChordNotes(liveCapture);
+      const batches = releaseAllLiveChordNotes(liveCapture, performance.now());
       syncHeldPianoKeyVisuals();
-      if (batch) commitLiveChord(batch);
+      batches.forEach(commitLiveChord);
     }
 
     function syncHeldPianoKeyVisuals() {
